@@ -1,9 +1,9 @@
 // Boss art for the decks in the tracker's list only (custom decks get a colour instead).
-// Card numbers are BT1-BT4 (plus the Alysion Rubeusdramon/Yukinamon and a starter Elecmon), loaded from the official card list.
+// Card numbers are BT1-BT4 (plus the Alysion Yukinamon and a starter Elecmon), loaded from the official card list.
 // Paths starting with / are icons kept in this site (public/art).
 // [card number or path, head x, head y, crop width, image width/height (default: a card)] - x/y/width are fractions of the image.
 export const ART = {
-  "Red Rubeusdramon": ["BT27-018", 0.5, 0.19, 0.22],
+  "Red Rubeusdramon": ["/art/rubeusdramon.png", 0.5, 0.5, 0.802, 1.2464],
   "Red Omnimon": ["BT1-084", 0.45, 0.17, 0.26],
   "Red-Yellow ShineGreymon": ["BT4-020", 0.4, 0.29, 0.2],
   "Red RagnaLoardmon": ["BT3-019", 0.45, 0.22, 0.26],

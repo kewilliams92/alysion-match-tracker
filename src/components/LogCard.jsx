@@ -66,7 +66,7 @@ export default function LogCard({ profile, other, onLog, notify, status }) {
     setSaving(true);
     const ok = await onLog({ myDeck, oppDeck: opp.trim().replace(/\s+/g, " ").slice(0, 60), result: r, order, rank: rank.slice(0, 40), t: Date.now() });
     setSaving(false);
-    if (ok) setFlash({ r, k: Date.now() });
+    if (ok) { setFlash({ r, k: Date.now() }); setOpp(""); } // clear the opponent so the next game starts fresh
   }
 
   return (

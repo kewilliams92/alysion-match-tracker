@@ -18,7 +18,8 @@ import { Avatar } from "@/components/base/avatar/avatar";
 import { Dropdown } from "@/components/base/dropdown/dropdown";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/application/tabs/tabs";
 import { Button as AriaButton } from "react-aria-components";
-import { LogOut01, Compass03, ArrowLeft, ArrowRight } from "@untitledui/icons";
+import { LogOut01, Compass03, ArrowLeft, ArrowRight, Sun, Moon01, Monitor01 } from "@untitledui/icons";
+import { ButtonGroup, ButtonGroupItem } from "@/components/base/button-group/button-group";
 import { DeckAvatar } from "./FieldPie.jsx";
 import LogBox from "./simple/LogBox.jsx";
 import NumbersCard from "./simple/NumbersCard.jsx";
@@ -37,7 +38,31 @@ function Filter({ label, value, choices, onChange }) {
   );
 }
 
+// Light / dark / follow the device. Untitled UI's dark mode is a class on <html>.
+function useTheme() {
+  const [mode, setMode] = useState(() => { try { return localStorage.getItem("amt-theme") || "system"; } catch { return "system"; } });
+  useEffect(() => {
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => document.documentElement.classList.toggle("dark-mode", mode === "dark" || (mode === "system" && mq.matches));
+    apply(); try { localStorage.setItem("amt-theme", mode); } catch { /* storage off */ }
+    mq.addEventListener("change", apply); return () => mq.removeEventListener("change", apply);
+  }, [mode]);
+  return [mode, setMode];
+}
+
+function ThemeSwitch({ mode, setMode }) {
+  return (
+    <ButtonGroup size="sm" aria-label="Colour theme" selectedKeys={new Set([mode])} disallowEmptySelection
+      onSelectionChange={(k) => { const v = [...k][0]; if (v) setMode(String(v)); }}>
+      <ButtonGroupItem id="light" iconLeading={Sun} aria-label="Light mode" className="selected:bg-[var(--solid)] selected:text-[var(--on-solid)] selected:*:data-icon:text-[var(--on-solid)]" />
+      <ButtonGroupItem id="dark" iconLeading={Moon01} aria-label="Dark mode" className="selected:bg-[var(--solid)] selected:text-[var(--on-solid)] selected:*:data-icon:text-[var(--on-solid)]" />
+      <ButtonGroupItem id="system" iconLeading={Monitor01} aria-label="Match my device" className="selected:bg-[var(--solid)] selected:text-[var(--on-solid)] selected:*:data-icon:text-[var(--on-solid)]" />
+    </ButtonGroup>
+  );
+}
+
 export default function SimpleApp({ user }) {
+  const [themeMode, setThemeMode] = useTheme();
   const T = useTracker(user);
   const { games: realGames, profile, status, lock } = T;
   // first-run tour: shows sample games (look only) until it ends
@@ -187,10 +212,11 @@ export default function SimpleApp({ user }) {
       <header className="border-b border-secondary bg-primary">
         <div className="mx-auto flex w-full max-w-[1200px] items-center gap-3 px-4 py-3 md:px-8">
           <a href="#" onClick={(e) => { e.preventDefault(); go("home"); }} className="flex items-center gap-3 rounded-lg outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-4">
-            <span className="grid size-9 place-items-center rounded-lg bg-brand-solid font-display text-xl font-bold text-white">A</span>
+            <span className="grid size-9 place-items-center rounded-lg bg-[var(--offwhite)] font-display text-xl font-bold text-[var(--on-offwhite)] ring-1 ring-[#e2ddd1] dark:ring-transparent">A</span>
             <span className="font-display text-[22px] leading-none font-bold text-primary">Alysion Match Tracker</span>
           </a>
           <div className="ml-auto flex items-center gap-2">
+            <ThemeSwitch mode={themeMode} setMode={setThemeMode} />
             <span className="hidden sm:inline-flex"><Button size="sm" color="tertiary" iconLeading={Compass03} onClick={startTour}>Take the tour</Button></span>
             <Dropdown.Root>
               <AriaButton aria-label="Account" className="cursor-pointer rounded-full outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2">

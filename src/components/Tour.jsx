@@ -124,7 +124,7 @@ export default function Tour({ step, setStep, onEnd, mobile, setView }) {
         )}
       </svg>
 
-      {!mobile && <motion.div className="pointer-events-none fixed left-1/2 top-3 -translate-x-1/2 rounded-full border border-white/25 bg-[#2148d6] px-4 py-1.5 text-[13px] text-white shadow-lg"
+      {!mobile && <motion.div className="pointer-events-none fixed left-1/2 top-3 -translate-x-1/2 rounded-full border border-white/25 bg-[var(--solid)] px-4 py-1.5 text-[13px] text-[var(--on-solid)] shadow-lg"
         initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
         Sample games for the tour. Nothing here is saved.
       </motion.div>}

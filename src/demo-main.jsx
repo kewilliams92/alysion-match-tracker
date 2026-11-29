@@ -8,10 +8,8 @@ import "@fontsource/agdasima/700.css";
 import "@fontsource/share-tech/400.css";
 import "./index.css";
 
-// Untitled UI dark mode is a class on <html>; follow the device setting
-const mq = matchMedia("(prefers-color-scheme: dark)");
-const applyDark = () => document.documentElement.classList.toggle("dark-mode", mq.matches);
-applyDark(); mq.addEventListener("change", applyDark);
+// set the theme before the first paint so there is no flash
+try { const m = localStorage.getItem("amt-theme") || "system"; document.documentElement.classList.toggle("dark-mode", m === "dark" || (m === "system" && matchMedia("(prefers-color-scheme: dark)").matches)); } catch { /* storage off */ }
 
 const DEMO_USER = { id: "demo", demo: true, user_metadata: { full_name: "Demo Player" } };
 createRoot(document.getElementById("root")).render(

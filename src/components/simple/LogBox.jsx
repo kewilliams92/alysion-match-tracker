@@ -47,9 +47,9 @@ export default function LogBox({ profile, other, onLog, notify, status, lock, pr
 
   return (
     <section className="relative overflow-hidden rounded-xl bg-primary shadow-xs ring-1 ring-secondary" aria-labelledby="logh" data-tour="log">
-      <div className="border-b border-secondary bg-brand-solid px-5 py-4">
-        <h2 id="logh" className="font-display text-[28px] leading-none text-white">Log a game</h2>
-        <p className="m-0 mt-1 text-sm text-white/80">Save each game right after it ends.</p>
+      <div className="border-b border-[#e2ddd1] bg-[var(--offwhite)] px-5 py-4 dark:border-transparent">
+        <h2 id="logh" className="font-display text-[28px] leading-none text-[var(--on-offwhite)]">Log a game</h2>
+        <p className="m-0 mt-1 text-sm text-[#5f5950]">Save each game right after it ends.</p>
       </div>
       <div className="grid gap-1 px-5 pb-5 pt-1">
         {lock && (
@@ -68,8 +68,8 @@ export default function LogBox({ profile, other, onLog, notify, status, lock, pr
           <span id="orderLbl" className="mb-1.5 block text-sm font-medium text-secondary">Turn order</span>
           <ButtonGroup aria-labelledby="orderLbl" className="grid w-full grid-cols-2" selectedKeys={new Set([v.order])} disallowEmptySelection
             onSelectionChange={(keys) => { const k = [...keys][0]; if (k) setOrder(String(k)); }}>
-            <ButtonGroupItem id="1st" className="justify-center selected:bg-brand-solid selected:text-white">Went 1st</ButtonGroupItem>
-            <ButtonGroupItem id="2nd" className="justify-center selected:bg-brand-solid selected:text-white">Went 2nd</ButtonGroupItem>
+            <ButtonGroupItem id="1st" className="justify-center selected:bg-[var(--solid)] selected:text-[var(--on-solid)]">Went 1st</ButtonGroupItem>
+            <ButtonGroupItem id="2nd" className="justify-center selected:bg-[var(--solid)] selected:text-[var(--on-solid)]">Went 2nd</ButtonGroupItem>
           </ButtonGroup>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3">

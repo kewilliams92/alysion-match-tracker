@@ -87,8 +87,8 @@ export default function NumbersCard({ list, onShare }) {
               <AreaChart data={data} margin={{ left: 0, right: 6, top: 8, bottom: 0 }}>
                 <defs>
                   <linearGradient id="uuiFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--color-brand-500)" stopOpacity={0.28} />
-                    <stop offset="100%" stopColor="var(--color-brand-500)" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--solid)" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="var(--solid)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} stroke="var(--color-border-secondary)" />
@@ -96,7 +96,7 @@ export default function NumbersCard({ list, onShare }) {
                 <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tickLine={false} axisLine={false} width={42} tick={{ fill: "var(--color-text-tertiary)", fontSize: 12 }} tickFormatter={(v) => `${v}%`} />
                 <ReferenceLine y={50} stroke="var(--color-text-quaternary)" strokeDasharray="4 4" />
                 <Tooltip cursor={{ stroke: "var(--color-border-primary)" }} content={<Tip />} />
-                <Area dataKey="rate" type="monotone" stroke="var(--color-brand-600)" strokeWidth={2} fill="url(#uuiFill)" dot={false} activeDot={{ r: 5, stroke: "var(--color-bg-primary)", strokeWidth: 2 }} isAnimationActive={false} />
+                <Area dataKey="rate" type="monotone" stroke="var(--solid)" strokeWidth={2} fill="url(#uuiFill)" dot={false} activeDot={{ r: 5, stroke: "var(--color-bg-primary)", strokeWidth: 2 }} isAnimationActive={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

@@ -30,7 +30,7 @@ export const ART = {
   "Green Ceresmon": ["BT3-056", 0.33, 0.32, 0.4],
   "Green MegaGargomon": ["BT3-057", 0.39, 0.3, 0.32],
   "Green RustTyrannomon": ["BT2-051", 0.35, 0.25, 0.35],
-  "Black Zephagamon": ["/art/zephagamon-alysion.png", 0.55, 0.47, 0.86, 1.1609],
+  "Black Zephagamon": ["/art/zephagamon.jpg", 0.515, 0.17, 0.24, 0.7171, true],
   "Black WarGreymon-CresGarurumon": ["BT3-073", 0.73, 0.23, 0.35],
   "Black Diaboromon": ["BT2-082", 0.52, 0.2, 0.3],
   "Black Craniamon": ["BT3-075", 0.52, 0.13, 0.28],
@@ -47,7 +47,7 @@ export const ART = {
   "Purple Piedmon": ["BT2-080", 0.47, 0.26, 0.3],
   "Rookie Aggro": ["ST6-05", 0.38, 0.43, 0.45],
   "Purple MaloMyotismon": ["BT3-092", 0.32, 0.3, 0.36],
-  "Kimeramon Rookie Rush": ["/art/kimeramon.png", 0.55, 0.5, 0.85, 0.9928],
+  "Kimeramon Rookie Rush": ["BT2-077", 0.65, 0.37, 0.34],
   "Mega Zoo": ["/art/chaosmon.png", 0.5, 0.46, 0.84, 1.1867],
 };
 export const CARD_RATIO = 430 / 601;

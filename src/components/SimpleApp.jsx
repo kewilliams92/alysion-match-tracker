@@ -286,7 +286,7 @@ export default function SimpleApp({ user }) {
                     {TABS.map(([id, label]) => <Tab key={id} id={id} label={label} />)}
                   </TabList>
                 </div>
-                <TabPanel id="matchups" className="px-5 pb-5"><Matchups list={list} srList={sr} allDecks={fDeck === ALL} deck={fDeck} emptyText={emptyText} onNewSeason={onNewSeason} nextSeason={cur + 1} demoPick={tourId === "matchups" ? SAMPLE_CHECK : null} /></TabPanel>
+                <TabPanel id="matchups" className="px-5 pb-5"><Matchups srList={sr} allDecks={fDeck === ALL} deck={fDeck} onPickDeck={(d) => setFilters((f) => ({ ...f, fDeck: d }))} emptyText={emptyText} onNewSeason={onNewSeason} nextSeason={cur + 1} demoPick={tourId === "matchups" ? SAMPLE_CHECK : null} /></TabPanel>
                 <TabPanel id="mydecks" className="px-5 pb-5"><MyDecks srList={sr} /></TabPanel>
                 <TabPanel id="history" className="px-5 pb-5"><History list={list} onEdit={setEditing} onDelete={onDelete}><DataTools games={games} seasonOf={seasonOf} onImport={T.importGames} /></History></TabPanel>
               </Tabs>

@@ -28,8 +28,9 @@ export default function FieldPie({ slices, total, demo = false }) {
     if (!W || !slices.length) return null;
     const labelW = 142, gap = 24;
     let R = Math.min(demo ? 150 : 140, (W - 2 * (labelW + gap + 8)) / 2);
-    const compact = R < 84;
-    if (compact) R = Math.min(W / 2 - 10, 132);
+    // Too many decks (or too narrow) for side labels: bigger pie, list of decks underneath
+    const compact = R < 84 || slices.length > 8;
+    if (compact) R = Math.min(W / 2 - 10, slices.length > 8 ? 160 : 132);
     const pad = 14, rt = 7;
     let a = -Math.PI / 2;
     const out = slices.map((s, i) => {
@@ -158,12 +159,12 @@ export default function FieldPie({ slices, total, demo = false }) {
         </svg>
       )}
       {geo?.compact && (
-        <ul className="m-0 mt-3 grid list-none gap-1 p-0 text-sm">
+        <ul className={`m-0 mt-3 grid list-none gap-x-4 gap-y-1 p-0 text-sm ${W >= 460 ? "grid-cols-2" : ""}`}>
           {geo.slices.map((s) => (
             <li key={s.d} className={`grid grid-cols-[30px_1fr_auto] items-center gap-2 rounded-lg px-1.5 py-1 ${hot === s.i ? "bg-bg" : ""}`}
               onPointerEnter={() => setHot(s.i)} onPointerLeave={() => setHot(null)}>
               <DeckAvatar deck={s.d} color={s.color} other={s.other} size={30} />
-              <span>{s.d}</span>
+              <span className="truncate" title={s.d}>{s.d}</span>
               <span className="whitespace-nowrap text-mute">{s.n} · {pctOf(s.n)}</span>
             </li>
           ))}

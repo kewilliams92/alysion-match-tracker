@@ -8,6 +8,7 @@ import { sb } from "../lib/api.js";
 import LogCard from "./LogCard.jsx";
 import Overview from "./Overview.jsx";
 import FieldPie from "./FieldPie.jsx";
+import { sliceSlots } from "../lib/pieGeo.js";
 import TrendChart from "./TrendChart.jsx";
 import { Matchups, MyDecks, History } from "./Tables.jsx";
 import { EditDialog, Toast, DataTools } from "./Extras.jsx";
@@ -66,18 +67,14 @@ export default function Dashboard({ user }) {
 
   const seasonChoices = [[SCUR, `${seasonLabel(profile.seasons, cur)} · current`], ...Array.from({ length: cur - 1 }, (_, k) => cur - 1 - k).map((n) => [String(n), seasonLabel(profile.seasons, n)]), ...(cur > 1 ? [[SALL, "All seasons"]] : [])];
 
-  // Pie: top decks you face, colour follows the deck (decks you face most overall keep the same colour)
+  // Pie: every deck you face gets its own slice; colour follows the deck where it can
   const field = useMemo(() => {
     const c = new Map(); for (const g of sr) c.set(g.oppDeck, (c.get(g.oppDeck) || 0) + 1);
     const ranked = [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    const top = ranked.slice(0, ranked.length > 7 ? 6 : 7), rest = ranked.slice(top.length), otherN = rest.reduce((s, x) => s + x[1], 0);
     const all = new Map(); for (const g of games) all.set(g.oppDeck, (all.get(g.oppDeck) || 0) + 1);
     const overall = [...all.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map((x) => x[0]);
-    const used = new Set(), col = new Map();
-    for (const [d] of top) { const k = overall.indexOf(d); if (k >= 0 && k < 7 && !used.has(k)) { col.set(d, k); used.add(k); } }
-    for (const [d] of top) if (!col.has(d)) { const k = [0, 1, 2, 3, 4, 5, 6].find((x) => !used.has(x)); col.set(d, k); used.add(k); }
-    const slices = top.map(([d, n]) => ({ d, n, color: `var(${SLOTS[col.get(d)]})` }));
-    if (otherN) slices.push({ d: `Other (${plural(rest.length, "deck")})`, n: otherN, color: "var(--sOther)", other: true });
+    const slots = sliceSlots(ranked.map(([d]) => { const k = overall.indexOf(d); return k >= 0 ? k : null; }));
+    const slices = ranked.map(([d, n], i) => ({ d, n, color: `var(${SLOTS[slots[i]]})` }));
     return { slices, total: sr.length, decks: ranked.length };
   }, [sr, games]);
 

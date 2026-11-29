@@ -42,3 +42,19 @@ export const sector = (r0, r1, a0, a1) => {
     ? `M${p(r1, a0)}A${r1} ${r1} 0 ${big} 1 ${p(r1, a1)}L${p(r0, a1)}A${r0} ${r0} 0 ${big} 0 ${p(r0, a0)}Z`
     : `M0 0L${p(r1, a0)}A${r1} ${r1} 0 ${big} 1 ${p(r1, a1)}Z`;
 };
+
+// Colour slot (0-6) for each slice in pie order. A deck keeps its preferred slot when it can;
+// the rest take the next slot that differs from both neighbours (the pie wraps around).
+export function sliceSlots(preferred) {
+  const n = preferred.length, out = new Array(n).fill(-1), used = new Set();
+  preferred.forEach((p, i) => { if (p != null && p < 7 && !used.has(p) && n <= 7) { out[i] = p; used.add(p); } });
+  let next = 0;
+  for (let i = 0; i < n; i++) {
+    if (out[i] >= 0) continue;
+    const bad = new Set([out[(i - 1 + n) % n], out[(i + 1) % n], n > 1 && i === n - 1 ? out[0] : -1]);
+    let k = next, tries = 0;
+    while ((bad.has(k) || (n <= 7 && used.has(k))) && tries++ < 14) k = (k + 1) % 7;
+    out[i] = k; used.add(k); next = (k + 1) % 7;
+  }
+  return out;
+}

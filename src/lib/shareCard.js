@@ -1,5 +1,5 @@
 // "Download winrate": draws a shareable image of a player's results on a canvas.
-import { TAU, headImage, sector, sectorBox, cover, initials } from "./pieGeo.js";
+import { TAU, headImage, sector, sectorBox, cover, initials, sliceSlots } from "./pieGeo.js";
 
 export const FORMATS = {
   portrait: { w: 1080, h: 1350, label: "Post (4:5)" },
@@ -49,6 +49,11 @@ function wrap(ctx, text, maxW, maxLines = 2) {
   if (ctx.measureText(last).width > maxW) { while (last.length > 1 && ctx.measureText(last + "…").width > maxW) last = last.slice(0, -1); lines[lines.length - 1] = last + "…"; }
   return lines;
 }
+function clip(ctx, text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  let t = text; while (t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
+  return t + "…";
+}
 const pct = (w, n) => (n ? (Math.round((w / n) * 1000) / 10).toString() + "%" : "–");
 
 export function shareStats(list) {
@@ -65,9 +70,8 @@ export function shareSlices(list) {
   const m = new Map();
   for (const g of list) { const r = m.get(g.oppDeck) || { d: g.oppDeck, n: 0, w: 0 }; r.n++; if (g.result === "W") r.w++; m.set(g.oppDeck, r); }
   const ranked = [...m.values()].sort((a, b) => b.n - a.n || a.d.localeCompare(b.d));
-  const top = ranked.slice(0, ranked.length > 7 ? 6 : 7), rest = ranked.slice(top.length);
-  const out = top.map((r, i) => ({ ...r, color: SHARE_COLORS[i] }));
-  if (rest.length) out.push({ d: `Other (${rest.length} decks)`, n: rest.reduce((s, r) => s + r.n, 0), w: rest.reduce((s, r) => s + r.w, 0), color: SHARE_OTHER, other: true });
+  const slots = sliceSlots(ranked.map((_, i) => i));
+  const out = ranked.map((r, i) => ({ ...r, color: SHARE_COLORS[slots[i]] }));
   return { slices: out, decks: ranked.length };
 }
 
@@ -222,8 +226,35 @@ async function pieWithLegend(ctx, slices, total, box) {
     if (im && s.imgEl) ctx.drawImage(s.imgEl, im.x, im.y, im.width, im.height);
     ctx.restore(); ctx.strokeStyle = s.color; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(lx + d / 2, yy + d / 2, d / 2 - 2, 0, TAU); ctx.stroke();
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-    font(ctx, 600, 21); ctx.fillStyle = INK; const nm = wrap(ctx, s.d, colW - d - 16, 1)[0]; ctx.fillText(nm, lx + d + 14, yy + 20);
+    font(ctx, 600, 21); ctx.fillStyle = INK; const nm = clip(ctx, s.d, colW - d - 16); ctx.fillText(nm, lx + d + 14, yy + 20);
     font(ctx, 500, 18); ctx.fillStyle = MUTE; ctx.fillText(shareOf(s, total), lx + d + 14, yy + 44);
+  });
+}
+
+// Many decks: pie on one side, a list of every deck on the other
+async function pieWithList(ctx, slices, total, box, under = false) {
+  const { x, y, w, h } = box, rt = 9, n = slices.length;
+  // beside: one list column next to the pie; under: two list columns below the pie
+  const cols = under ? 2 : 1, rows = Math.ceil(n / cols);
+  const rowH = under ? Math.min(40, (h * 0.5) / rows) : Math.min(46, (h - 4) / n), d = Math.min(32, rowH - 8);
+  const listW = under ? (w - 24) / 2 : Math.min(360, w * 0.48);
+  const R = under ? Math.min(w / 2 - 10, (h - rows * rowH - 24) / 2) : Math.min((w - listW - 36) / 2, h / 2 - 6);
+  const cx = under ? x + w / 2 : x + R + 4, cy = under ? y + R : y + h / 2;
+  const sl = layoutSlices(slices, total, R, rt); await attachImages(sl);
+  ctx.save(); ctx.translate(cx, cy); for (const s of sl) drawSlice(ctx, s, R, rt, "#ffffff"); ctx.restore();
+  const ly0 = under ? y + 2 * R + 24 : y + (h - rowH * n) / 2;
+  const fs = Math.max(15, Math.min(21, rowH * 0.48));
+  sl.forEach((s, k) => {
+    const lx = under ? x + (k % 2) * (listW + 24) : x + w - listW;
+    const yy = ly0 + (under ? Math.floor(k / 2) : k) * rowH, ay = yy + (rowH - d) / 2;
+    ctx.save(); ctx.beginPath(); ctx.arc(lx + d / 2, ay + d / 2, d / 2, 0, TAU); ctx.clip();
+    ctx.fillStyle = s.color; ctx.fillRect(lx, ay, d, d);
+    const im = headImage(s.d, lx + d / 2, ay + d / 2, d * 1.05);
+    if (im && s.imgEl) ctx.drawImage(s.imgEl, im.x, im.y, im.width, im.height);
+    ctx.restore(); ctx.strokeStyle = s.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(lx + d / 2, ay + d / 2, d / 2 - 1.5, 0, TAU); ctx.stroke();
+    ctx.textBaseline = "middle"; font(ctx, 500, fs); const p = shareOf(s, total); const pw = ctx.measureText(p).width;
+    ctx.textAlign = "right"; ctx.fillStyle = MUTE; ctx.fillText(p, lx + listW, yy + rowH / 2);
+    ctx.textAlign = "left"; font(ctx, 600, fs); ctx.fillStyle = INK; ctx.fillText(clip(ctx, s.d, listW - d - 26 - pw), lx + d + 12, yy + rowH / 2);
   });
 }
 
@@ -271,14 +302,18 @@ export async function drawShareCard(canvas, d) {
     ctx.fillText("Opponents faced", P + 32, py + 52);
     font(ctx, 500, 22); ctx.fillStyle = MUTE; ctx.textAlign = "right";
     ctx.fillText(`${d.decks} deck${d.decks === 1 ? "" : "s"}`, P + colW - 32, py + 50);
-    await pieWithLabels(ctx, d.slices, st.n, { x: P + 12, y: py + 74, w: colW - 24, h: ph - 92 });
+    const inner = { x: P + 12, y: py + 74, w: colW - 24, h: ph - 92 };
+    if (d.slices.length > 8) await pieWithList(ctx, d.slices, st.n, { ...inner, x: P + 32, w: colW - 64 });
+    else await pieWithLabels(ctx, d.slices, st.n, inner);
   } else {
     const px = P + colW + 56, pw = W - px - P, py = P, ph = H - 2 * P;
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 32); ctx.fill();
     font(ctx, 700, 30, "Chakra"); ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     ctx.fillText("Opponents faced", px + 32, py + 52);
     font(ctx, 500, 22); ctx.fillStyle = MUTE; ctx.textAlign = "right"; ctx.fillText(`${d.decks} deck${d.decks === 1 ? "" : "s"}`, px + pw - 32, py + 50);
-    await pieWithLegend(ctx, d.slices, st.n, { x: px + 32, y: py + 80, w: pw - 64, h: ph - 104 });
+    const inner = { x: px + 32, y: py + 80, w: pw - 64, h: ph - 104 };
+    if (d.slices.length > 8) await pieWithList(ctx, d.slices, st.n, inner, true);
+    else await pieWithLegend(ctx, d.slices, st.n, inner);
   }
 
   // footer

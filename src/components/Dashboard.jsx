@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useTracker } from "../lib/useTracker.js";
 import { useMedia } from "../lib/hooks.js";
-import { KNOWN, TIERS, deckHue } from "../lib/decks.js";
-import { seasonOf as seasonOfRaw, seasonLabel, plural } from "../lib/stats.js";
+import { KNOWN, TIERS, deckHue, bossName } from "../lib/decks.js";
+import { seasonOf as seasonOfRaw, seasonLabel, plural, bestWorstVs } from "../lib/stats.js";
 import { sb } from "../lib/api.js";
 import LogCard from "./LogCard.jsx";
 import Overview from "./Overview.jsx";
@@ -75,12 +75,27 @@ export default function Dashboard({ user }) {
     const all = new Map(); for (const g of games) all.set(g.oppDeck, (all.get(g.oppDeck) || 0) + 1);
     const overall = [...all.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map((x) => x[0]);
     const slots = sliceSlots(ranked.map(([d]) => { const k = overall.indexOf(d); return k >= 0 ? k : null; }));
+    // what pressing a slice shows: your record with the selected deck, or your best and worst deck against it
+    const bw = fDeck === ALL ? bestWorstVs(sr) : null;
+    const pctTxt = (w, n) => `${Math.round((w / n) * 1000) / 10}%`;
+    const recFor = (d) => {
+      if (fDeck !== ALL) {
+        const g = sr.filter((x) => x.myDeck === fDeck && x.oppDeck === d), w = g.filter((x) => x.result === "W").length;
+        return g.length ? [{ t: `${w}–${g.length - w} · ${pctTxt(w, g.length)} won`, good: w / g.length >= 0.5 }] : [{ t: "No games with this deck", good: null }];
+      }
+      const e = bw.get(d);
+      if (!e) { const n = c.get(d), w = won.get(d) || 0; return [{ t: `${w}–${n - w} · ${pctTxt(w, n)} won`, good: w / n >= 0.5 }]; }
+      const one = !e.worst, bp = e.best.w / e.best.n;
+      const lines = [{ t: `${one ? "With" : "Best"} ${pctTxt(e.best.w, e.best.n)}: ${bossName(e.best.me)}`, full: `${one ? "With" : "Best:"} ${e.best.me} ${pctTxt(e.best.w, e.best.n)} (${e.best.w}–${e.best.n - e.best.w})`, good: one ? bp >= 0.5 : true }];
+      if (e.worst) lines.push({ t: `Worst ${pctTxt(e.worst.w, e.worst.n)}: ${bossName(e.worst.me)}`, full: `Worst: ${e.worst.me} ${pctTxt(e.worst.w, e.worst.n)} (${e.worst.w}–${e.worst.n - e.worst.w})`, good: false });
+      return lines;
+    };
     const slices = ranked.map(([d, n], i) => {
       const hue = deckHue(d), color = hue ? `var(--d${hue})` : `var(${SLOTS[slots[i]]})`;
-      return { d, n, w: won.get(d) || 0, color, line: hue === "Multi" ? "var(--mute)" : color };
+      return { d, n, rec: recFor(d), color, line: hue === "Multi" ? "var(--mute)" : color };
     });
     return { slices, total: sr.length, decks: ranked.length };
-  }, [sr, games]);
+  }, [sr, games, fDeck]);
 
   const onLog = async (g) => {
     try {
@@ -111,7 +126,7 @@ export default function Dashboard({ user }) {
     field: (
       <section className="card" aria-labelledby="fh">
         <h2 id="fh">What you're facing</h2>
-        <p className="hint -mt-1.5 mb-2.5">Share of the decks you've played against{fRank === RALL ? "" : ` at ${fRank}`}, for the season and rank filters (your deck filter doesn't apply here). Hover or press a slice to see your record against that deck; click one to keep it highlighted.</p>
+        <p className="hint -mt-1.5 mb-2.5">Share of the decks you've played against{fRank === RALL ? "" : ` at ${fRank}`} this season. Hover or press a slice to see how you do against it: with the deck you picked above, or your best and worst deck when showing all decks. Click a slice to keep it highlighted.</p>
         {field.total ? <FieldPie slices={field.slices} total={field.total} /> : <p className="empty">No games for these filters yet.</p>}
         {field.total > 0 && <p className="count">{plural(field.total, "game")} against {plural(field.decks, "deck")}</p>}
       </section>
@@ -123,7 +138,7 @@ export default function Dashboard({ user }) {
         <TrendChart list={list} />
       </section>
     ),
-    matchups: <Matchups list={list} srList={sr} allDecks={fDeck === ALL} emptyText={emptyText} onNewSeason={onNewSeason} nextSeason={cur + 1} />,
+    matchups: <Matchups list={list} srList={sr} allDecks={fDeck === ALL} deck={fDeck} emptyText={emptyText} onNewSeason={onNewSeason} nextSeason={cur + 1} />,
     mydecks: <MyDecks srList={sr} />,
     history: (
       <History list={list} onEdit={setEditing} onDelete={onDelete}>

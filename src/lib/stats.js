@@ -36,6 +36,29 @@ export function bestDeckVs(list) {
   }
   return best;
 }
+// Every (your deck, opponent deck) pairing with its record
+export function pairings(list) {
+  const vs = new Map();
+  for (const g of list) {
+    const k = g.oppDeck + "\u0000" + g.myDeck, r = vs.get(k) || { opp: g.oppDeck, me: g.myDeck, n: 0, w: 0 };
+    r.n++; if (g.result === "W") r.w++; vs.set(k, r);
+  }
+  return [...vs.values()];
+}
+// Best and worst of your decks against each opponent (2+ games each); worst is left out when it's the same deck
+export function bestWorstVs(list, min = 2) {
+  const out = new Map();
+  for (const r of pairings(list)) {
+    if (r.n < min) continue;
+    const e = out.get(r.opp) || { best: null, worst: null };
+    const p = r.w / r.n;
+    if (!e.best || p > e.best.w / e.best.n || (p === e.best.w / e.best.n && r.n > e.best.n)) e.best = r;
+    if (!e.worst || p < e.worst.w / e.worst.n || (p === e.worst.w / e.worst.n && r.n > e.worst.n)) e.worst = r;
+    out.set(r.opp, e);
+  }
+  for (const e of out.values()) if (e.worst === e.best) e.worst = null;
+  return out;
+}
 export function myDeckRows(list) {
   const m = new Map();
   for (const g of list) {

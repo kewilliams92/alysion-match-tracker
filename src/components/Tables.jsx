@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { pct, fmtD, matchupRows, bestDeckVs, myDeckRows, plural } from "../lib/stats.js";
+import { pct, fmtD, matchupRows, bestWorstVs, pairings, myDeckRows, plural } from "../lib/stats.js";
 import { hay } from "../lib/decks.js";
 
 const MIN = 3;
@@ -8,34 +8,48 @@ const DeckCell = ({ o }) => o
   ? <span><b className="font-semibold">{o.d ?? o.me}</b><br /><span className="whitespace-nowrap text-xs text-mute">{pct(o.w, o.n)} in {o.n}</span></span>
   : <span className="text-xs text-mute">–</span>;
 
-export function Matchups({ list, srList, allDecks, emptyText, onNewSeason, nextSeason }) {
-  const rows = matchupRows(list), best = bestDeckVs(srList);
-  const rated = rows.filter((r) => r.n >= MIN);
-  const good = rated.filter((r) => r.w / r.n >= 0.6).sort((a, b) => b.w / b.n - a.w / a.n).slice(0, 4);
-  const bad = rated.filter((r) => r.w / r.n <= 0.4).sort((a, b) => a.w / a.n - b.w / b.n).slice(0, 4);
+const PairCell = ({ r, label }) => r
+  ? <span className="block"><span className="text-xs text-mute">{label} </span><b className="font-semibold">{r.me}</b> <span className="whitespace-nowrap text-xs text-mute">{pct(r.w, r.n)} ({r.w}–{r.n - r.w})</span></span>
+  : null;
+
+export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason, nextSeason }) {
+  const rows = matchupRows(list), bw = bestWorstVs(srList);
+  // One deck: rate that deck's matchups. All decks: rate each of your decks against each opponent instead,
+  // because a combined record mixes decks that do very differently.
+  const pool = allDecks
+    ? pairings(srList).filter((r) => r.n >= MIN).map((r) => ({ ...r, key: r.me + "|" + r.opp }))
+    : rows.filter((r) => r.n >= MIN).map((r) => ({ ...r, opp: r.d, key: r.d }));
+  const good = pool.filter((r) => r.w / r.n >= 0.6).sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n).slice(0, 5);
+  const bad = pool.filter((r) => r.w / r.n <= 0.4).sort((a, b) => a.w / a.n - b.w / b.n || b.n - a.n).slice(0, 5);
   const [arm, setArm] = useState(false); const t = useRef(null);
-  const Line = ({ r }) => <p className="my-0.5 text-sm">{r.d} · <b>{pct(r.w, r.n)}</b> ({r.w}–{r.n - r.w})</p>;
+  const Line = ({ r }) => (
+    <p className="my-1 text-sm leading-snug">
+      {allDecks ? <><b className="font-semibold">{r.me}</b> <span className="text-mute">vs</span> {r.opp}</> : r.opp}
+      {" · "}<b>{pct(r.w, r.n)}</b> ({r.w}–{r.n - r.w})
+    </p>
+  );
   return (
     <section className="card" aria-labelledby="mh">
-      <h2 id="mh">Matchups</h2>
+      <h2 id="mh">Matchups{allDecks ? "" : <span className="text-mute">: {deck}</span>}</h2>
+      {allDecks && <p className="hint -mt-1.5 mb-3">All your decks. Each line pairs one of your decks with an opponent, so you can see which deck to bring.</p>}
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-bg p-3">
-          <h3 className="mb-1.5 text-base">Doing well against</h3>
-          {good.length ? good.map((r) => <Line key={r.d} r={r} />) : <p className="hint m-0">Matchups at 60%+ over {MIN}+ games show here.</p>}
+          <h3 className="mb-1.5 text-base">{allDecks ? "Your best pairings" : "Doing well against"}</h3>
+          {good.length ? good.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">{allDecks ? "Pairings" : "Matchups"} at 60%+ over {MIN}+ games show here.</p>}
         </div>
         <div className="rounded-2xl bg-bg p-3">
-          <h3 className="mb-1.5 text-base">Struggling against</h3>
-          {bad.length ? bad.map((r) => <Line key={r.d} r={r} />) : <p className="hint m-0">Matchups at 40% or less over {MIN}+ games show here.</p>}
+          <h3 className="mb-1.5 text-base">{allDecks ? "Your worst pairings" : "Struggling against"}</h3>
+          {bad.length ? bad.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">{allDecks ? "Pairings" : "Matchups"} at 40% or less over {MIN}+ games show here.</p>}
         </div>
       </div>
       {rows.length ? (
         <>
           <div className="mini" tabIndex={0} role="region" aria-label="Matchups table, scrolls">
             <table className="tbl stack">
-              <thead><tr><th>Opponent deck</th><th className="n">Games</th><th className="n">W–L</th><th className="n">Win %</th><th className="n">1st / 2nd</th><th>{allDecks ? "Your best deck" : ""}</th></tr></thead>
+              <thead><tr><th>Opponent deck</th><th className="n">Games</th><th className="n">W–L</th><th className="n">Win %</th><th className="n">1st / 2nd</th><th>{allDecks ? "Your best and worst deck" : ""}</th></tr></thead>
               <tbody>
                 {rows.map((r) => {
-                  const p = r.w / r.n, tag = r.n >= MIN ? (p >= 0.6 ? <span className="tag good">Favored</span> : p <= 0.4 ? <span className="tag bad">Tough</span> : null) : null;
+                  const p = r.w / r.n, tag = !allDecks && r.n >= MIN ? (p >= 0.6 ? <span className="tag good">Favored</span> : p <= 0.4 ? <span className="tag bad">Tough</span> : null) : null;
                   return (
                     <tr key={r.d}>
                       <td className="full font-semibold sm:font-normal">{r.d}{tag}</td>
@@ -43,8 +57,8 @@ export function Matchups({ list, srList, allDecks, emptyText, onNewSeason, nextS
                       <td className="n" data-l="W–L">{r.w}–{r.n - r.w}</td>
                       <td className="n" data-l="Win %"><b>{pct(r.w, r.n)}</b></td>
                       <td className="n" data-l="1st / 2nd">{pct(r.w1, r.n1)} / {pct(r.w2, r.n2)}</td>
-                      <td className="full" data-l={allDecks ? "Your best deck" : undefined}>
-                        {allDecks ? (best.get(r.d) ? <DeckCell o={best.get(r.d)} /> : <span className="text-xs text-mute">2+ games needed</span>)
+                      <td className="full" data-l={allDecks ? "Your best and worst deck" : undefined}>
+                        {allDecks ? (bw.get(r.d) ? <><PairCell r={bw.get(r.d).best} label={bw.get(r.d).worst ? "Best" : "With"} /><PairCell r={bw.get(r.d).worst} label="Worst" /></> : <span className="text-xs text-mute">2+ games with one deck needed</span>)
                           : <div className="h-2 min-w-[60px] overflow-hidden rounded-full bg-lossbg" aria-hidden="true"><motion.i className="block h-full bg-win" initial={{ width: 0 }} animate={{ width: `${Math.round(p * 100)}%` }} transition={{ duration: 0.6 }} /></div>}
                       </td>
                     </tr>

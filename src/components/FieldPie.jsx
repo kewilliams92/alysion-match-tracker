@@ -39,7 +39,7 @@ export default function FieldPie({ slices, total, demo = false }) {
   useEffect(() => { setPin(null); }, [sliceKey]); // data changed: drop the pin
   const uid = useId().replace(/:/g, "");
 
-  const hasRec = slices.some((s) => s.w != null);
+  const recLines = Math.max(0, ...slices.map((s) => s.rec?.length || 0));
   const geo = useMemo(() => {
     if (!W || !slices.length) return null;
     const labelW = 142, gap = 24;
@@ -69,7 +69,7 @@ export default function FieldPie({ slices, total, demo = false }) {
       labels = out.map((s) => {
         const right = Math.cos(s.mid) >= 0;
         const lines = s.other ? [s.d] : wrapName(s.d, maxChars);
-        const h = lines.length * 15 + 15 + (hasRec ? 15 : 0);
+        const h = lines.length * 15 + 15 + recLines * 15;
         return { i: s.i, right, lines, h, y: (R + 14) * Math.sin(s.mid), ax: (R + 3) * Math.cos(s.mid), ay: (R + 3) * Math.sin(s.mid), ex: (R + 14) * Math.cos(s.mid) };
       });
       for (const side of [true, false]) {
@@ -88,9 +88,10 @@ export default function FieldPie({ slices, total, demo = false }) {
     const top = Math.min(-R - pad, ...labels.map((l) => l.y - l.h / 2 - 4));
     const bot = Math.max(R + pad, ...labels.map((l) => l.y + l.h / 2 + 4));
     return { R, rt, compact, slices: out, labels, top, bot, gap };
-  }, [W, slices, total, demo, hasRec]);
+  }, [W, slices, total, demo, recLines]);
 
-  const recOf = (s) => `${s.w}–${s.n - s.w} · ${Math.round((s.w / s.n) * 1000) / 10}% won`;
+  const recColor = (r) => (r.good == null ? "var(--mute)" : r.good ? "var(--win)" : "var(--loss)");
+  const clipTxt = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
   const pctOf = (n) => Math.round((n / total) * 1000) / 10 + "%";
 
   return (
@@ -175,7 +176,7 @@ export default function FieldPie({ slices, total, demo = false }) {
                 <text x={lx + dir * 6} y={l.y - l.h / 2 + 13} textAnchor={l.right ? "start" : "end"} fontSize="13" fontWeight={on ? 700 : 600} fill="var(--ink)">
                   {l.lines.map((t, j) => <tspan key={j} x={lx + dir * 6} dy={j ? 15 : 0}>{t}</tspan>)}
                   <tspan x={lx + dir * 6} dy="15" fontSize="12" fontWeight="500" fill="var(--mute)">{s.n} game{s.n === 1 ? "" : "s"} · {pctOf(s.n)}</tspan>
-                  {s.w != null && <tspan x={lx + dir * 6} dy="15" fontSize="12" fontWeight="700" fill={s.w / s.n >= 0.5 ? "var(--win)" : "var(--loss)"} opacity={on ? 1 : 0}>{recOf(s)}</tspan>}
+                  {(s.rec || []).map((r, j) => <tspan key={"r" + j} x={lx + dir * 6} dy="15" fontSize="12" fontWeight="700" fill={recColor(r)} opacity={on ? 1 : 0}>{clipTxt(r.t, 26)}</tspan>)}
                 </text>
               </motion.g>
             );
@@ -191,7 +192,7 @@ export default function FieldPie({ slices, total, demo = false }) {
               <DeckAvatar deck={s.d} color={s.color} other={s.other} size={30} />
               <span className="min-w-0 leading-tight">
                 <span className="block truncate" title={s.d}>{s.d}</span>
-                {s.w != null && hot === s.i && <span className={`block text-xs font-bold ${s.w / s.n >= 0.5 ? "text-win" : "text-loss"}`}>{recOf(s)}</span>}
+                {hot === s.i && (s.rec || []).map((r, j) => <span key={j} className="block text-xs font-bold" style={{ color: recColor(r) }}>{r.full || r.t}</span>)}
               </span>
               <span className="whitespace-nowrap text-mute">{s.n} · {pctOf(s.n)}</span>
             </li>

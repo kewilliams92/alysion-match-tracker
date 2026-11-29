@@ -7,9 +7,9 @@ export const initials = (d) => bossName(d).replace(/[^A-Za-z]/g, "").slice(0, 2)
 // Head crop of a deck's boss card, placed so the head sits centred on (px, py) at diameter D.
 export function headImage(deck, px, py, D) {
   const a = ART[deck]; if (!a) return null;
-  const [src, fx, fy, s, ratio = CARD_RATIO] = a;
+  const [src, fx, fy, s, ratio = CARD_RATIO, full = false] = a;
   const iw = D / s, ih = iw / ratio;
-  return { href: artUrl(src), x: px - fx * iw, y: py - fy * ih, width: iw, height: ih, icon: src.startsWith("/") };
+  return { href: artUrl(src), x: px - fx * iw, y: py - fy * ih, width: iw, height: ih, icon: src.startsWith("/") && !full };
 }
 
 // Bounding box of a pie slice

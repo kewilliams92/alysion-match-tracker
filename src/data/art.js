@@ -37,7 +37,7 @@ export const ART = {
   "Black BlackWarGreymon": ["BT2-112", 0.42, 0.2, 0.24],
   "Black Blastmon": ["BT4-075", 0.42, 0.22, 0.38],
   "Purple Anubismon-Mastemon": ["BT4-087", 0.5, 0.2, 0.22],
-  "Purple MetalGarurumon (Promo)": ["/art/metalgarurumon-promo.png", 0.5, 0.45, 0.85, 0.9845],
+  "Promo Purple MetalGarurumon": ["/art/metalgarurumon-promo.png", 0.5, 0.45, 0.85, 0.9845],
   "Purple MetalGarurumon": ["BT2-081", 0.6, 0.27, 0.3],
   "Purple-Blue Plutomon": ["BT4-089", 0.5, 0.2, 0.34],
   "Purple Plutomon": ["BT4-089", 0.5, 0.2, 0.34],
@@ -50,4 +50,4 @@ export const ART = {
   "Mega Zoo": ["/art/chaosmon.png", 0.5, 0.46, 0.84, 1.1867],
 };
 export const CARD_RATIO = 430 / 601;
-export const artUrl = (src) => (src.startsWith("/") ? src : `https://world.digimoncard.com/images/cardlist/card/${src}.png`);
+export const artUrl = (src) => (src.startsWith("/") ? src : `/card-art/${src}.png`);

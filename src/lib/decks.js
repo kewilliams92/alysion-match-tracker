@@ -5,12 +5,13 @@ export const CATALOG = [
   ["Yellow", [["Yellow WarGreymon", "Tier 1"], ["Yellow-Red Security Control", "Tier 2"], ["Yellow ShineGreymon", "Tier 3"], ["Yellow WarGreymon-ShineGreymon", "Unranked"], ["Yellow Seraphimon", "Unranked"], ["Yellow Kentaurosmon", "Unranked"], ["Yellow Varodurumon", "Unranked"]]],
   ["Green", [["Green HerculesKabuterimon", "Tier 1"], ["Green BanchoLeomon", "Tier 2"], ["Green Ceresmon", "Tier 3"], ["Green MegaGargomon", "Unranked"], ["Green RustTyrannomon", "Save Your Gems"]]],
   ["Black", [["Black Zephagamon", "Tier 1"], ["Black WarGreymon-CresGarurumon", "Tier 3"], ["Black Diaboromon", "Investment"], ["Black Craniamon", "Unranked"], ["Black D-Brigade Rush", "Unranked"], ["Black BlackWarGreymon", "Unranked"], ["Black Blastmon", "Unranked"]]],
-  ["Purple", [["Purple Anubismon-Mastemon", "Tier 2"], ["Purple MetalGarurumon", "Tier 2"], ["Purple MetalGarurumon (Promo)", "Unranked"], ["Purple-Blue Plutomon", "Tier 2"], ["Purple Plutomon", "Tier 2"], ["Purple Beelzemon-Millenniummon", "Investment"], ["Purple DanDevimon", "Investment"], ["Purple Piedmon", "Unranked"], ["Purple Rookie Aggro", "Unranked"], ["Purple MaloMyotismon", "Unranked"]]],
+  ["Purple", [["Purple Anubismon-Mastemon", "Tier 2"], ["Purple MetalGarurumon", "Tier 2"], ["Promo Purple MetalGarurumon", "Unranked"], ["Purple-Blue Plutomon", "Tier 2"], ["Purple Plutomon", "Tier 2"], ["Purple Beelzemon-Millenniummon", "Investment"], ["Purple DanDevimon", "Investment"], ["Purple Piedmon", "Unranked"], ["Purple Rookie Aggro", "Unranked"], ["Purple MaloMyotismon", "Unranked"]]],
   ["Multicolor", [["Kimeramon Rookie Rush", "Tier 2"], ["Mega Zoo", "Tier 3"]]],
 ];
 
 // Old names from earlier versions of the list, merged into today's names
 const ALIAS = {
+  "Purple MetalGarurumon (Promo)": "Promo Purple MetalGarurumon",
   "Green Toolbox": "Green HerculesKabuterimon", "Green Nidhoggmon Control": "Green HerculesKabuterimon", "Green Nidhoggmon": "Green HerculesKabuterimon",
   "Purple Anubismon (Lucemon)": "Purple Anubismon-Mastemon", "Yellow-Purple Mastemon": "Purple Anubismon-Mastemon",
   "Yellow WarGreymon-ShineGreymon Hybrid": "Yellow WarGreymon-ShineGreymon", "Yellow WarGreymon–ShineGreymon Hybrid": "Yellow WarGreymon-ShineGreymon",
@@ -35,7 +36,7 @@ const NICK = {
   "Yellow Kentaurosmon": "kentauros", "Yellow Varodurumon": "varo", "Green BanchoLeomon": "bancho leomon", "Green Ceresmon": "ceres",
   "Green Puppetmon": "puppet", "Green MegaGargomon": "megaga gargo", "Black WarGreymon-CresGarurumon": "cres reboot wg", "Black Diaboromon": "diabo",
   "Black D-Brigade Rush": "dbrigade brigade commandramon darkdramon", "Black BlackWarGreymon": "bwg blackwar", "Black Blastmon": "blast",
-  "Purple Anubismon-Mastemon": "anubis mastemon lucemon", "Purple MetalGarurumon": "mgg metalgaruru", "Purple MetalGarurumon (Promo)": "mgg metalgaruru promo", "Purple-Blue Plutomon": "pluto lilith lilithmon",
+  "Purple Anubismon-Mastemon": "anubis mastemon lucemon", "Purple MetalGarurumon": "mgg metalgaruru", "Promo Purple MetalGarurumon": "mgg metalgaruru promo", "Purple-Blue Plutomon": "pluto lilith lilithmon",
   "Purple Plutomon": "pluto", "Purple Beelzemon-Millenniummon": "beelze millennium lilith lilithmon", "Purple DanDevimon": "dandevi",
   "Purple Piedmon": "pied", "Purple Rookie Aggro": "rookie aggro", "Purple MaloMyotismon": "malo myotismon",
 };
@@ -62,5 +63,5 @@ export function matchWords(x, words) {
 }
 // Boss name without the colour words, for tight labels ("Purple-Blue Plutomon" -> "Plutomon")
 export function bossName(d) {
-  return d.replace(/^(Red|Blue|Yellow|Green|Black|Purple|White)(-(Red|Blue|Yellow|Green|Black|Purple|White))*\s+/, "");
+  return d.replace(/^Promo\s+/, "").replace(/^(Red|Blue|Yellow|Green|Black|Purple|White)(-(Red|Blue|Yellow|Green|Black|Purple|White))*\s+/, "");
 }

@@ -26,7 +26,7 @@ function Kpi({ children, label }) {
   );
 }
 
-export default function Overview({ list, filters, setFilters, deckChoices, rankChoices, seasonChoices, wide }) {
+export default function Overview({ list, filters, setFilters, deckChoices, rankChoices, seasonChoices, wide, onShare }) {
   const w = list.filter((g) => g.result === "W").length, l = list.length - w;
   const g1 = list.filter((g) => g.order === "1st"), g2 = list.filter((g) => g.order === "2nd");
   const w1 = g1.filter((g) => g.result === "W").length, w2 = g2.filter((g) => g.result === "W").length;
@@ -54,7 +54,7 @@ export default function Overview({ list, filters, setFilters, deckChoices, rankC
         <Kpi label={`Going 2nd (${g2.length})`}><Count value={rateOf(w2, g2.length)} format={fmtPct} /></Kpi>
       </div>
       {list.length > 0 && (
-        <div className={`flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-mute ${wide ? "col-span-2 mt-2" : "mt-3"}`}>
+        <div className={`flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-mute ${wide ? "col-span-2 mt-2" : "mt-3"}`}>
           <span>Last {last.length}:</span>
           <span className="flex gap-1" role="img" aria-label={`Last ${last.length} games, oldest to newest: ${last.map((g) => (g.result === "W" ? "win" : "loss")).join(", ")}`}>
             <AnimatePresence initial={false} mode="popLayout">
@@ -70,6 +70,12 @@ export default function Overview({ list, filters, setFilters, deckChoices, rankC
           </span>
           <span>Streak: <b className="text-ink">{st.k} {st.result === "W" ? (st.k === 1 ? "win" : "wins") : st.k === 1 ? "loss" : "losses"}</b></span>
           <span className="sr-only">Overall {pct(w, list.length)}</span>
+          <motion.button type="button" onClick={onShare} disabled={!list.length} whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}
+          title={list.length ? "Make an image of these results to post" : "Log a game first"}
+          className="ml-auto flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border-0 bg-accent px-4 text-[15px] font-semibold whitespace-nowrap text-white shadow-[0_10px_22px_-14px_var(--accent)] disabled:cursor-not-allowed disabled:opacity-50">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
+          Download winrate
+        </motion.button>
         </div>
       )}
     </section>

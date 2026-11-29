@@ -11,6 +11,7 @@ import FieldPie from "./FieldPie.jsx";
 import TrendChart from "./TrendChart.jsx";
 import { Matchups, MyDecks, History } from "./Tables.jsx";
 import { EditDialog, Toast, DataTools } from "./Extras.jsx";
+import ShareDialog from "./ShareDialog.jsx";
 
 const ALL = "__all__", RALL = "__allranks__", SCUR = "__cur__", SALL = "__allseasons__";
 const SLOTS = ["--s1", "--s2", "--s3", "--s4", "--s5", "--s6", "--s7"];
@@ -33,6 +34,8 @@ export default function Dashboard({ user }) {
   const [editing, setEditing] = useState(null);
   const tTimer = useRef(null);
   const closeEdit = useCallback(() => setEditing(null), []);
+  const [sharing, setSharing] = useState(false);
+  const closeShare = useCallback(() => setSharing(false), []);
 
   useEffect(() => { if (!desk) history.replaceState(null, "", "#" + view); }, [view, desk]);
 
@@ -103,7 +106,7 @@ export default function Dashboard({ user }) {
   const blocks = {
     log: <LogCard key="log" profile={profile} other={other} onLog={onLog} notify={notify} status={status} />,
     overview: <Overview key="ov" list={list} filters={{ fDeck, fRank, fSeason: filters.fSeason }} setFilters={setFilters} wide={wide}
-      deckChoices={[[ALL, "All my decks"], ...mine.map((d) => [d, d])]} rankChoices={[[RALL, "All ranks"], ...groups.map((r) => [r, r])]} seasonChoices={seasonChoices} />,
+      deckChoices={[[ALL, "All my decks"], ...mine.map((d) => [d, d])]} rankChoices={[[RALL, "All ranks"], ...groups.map((r) => [r, r])]} seasonChoices={seasonChoices} onShare={() => setSharing(true)} />,
     field: (
       <section className="card" aria-labelledby="fh">
         <h2 id="fh">What you're facing</h2>
@@ -183,6 +186,8 @@ export default function Dashboard({ user }) {
           </>
         )}
       </main>
+      <ShareDialog open={sharing} onClose={closeShare} games={games} seasons={profile.seasons} seasonOf={seasonOf}
+        initial={{ deck: fDeck, season: filters.fSeason, rank: fRank }} name={name} avatar={avatar} />
       <EditDialog game={editing} other={other} onClose={closeEdit} onSave={onEdit} />
       <Toast toast={toast} onUndo={() => toast?.undo?.()} />
     </div>

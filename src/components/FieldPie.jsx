@@ -153,7 +153,7 @@ export default function FieldPie({ slices, total, demo = false }) {
                     </>
                   )}
                   {!s.img && !s.other && s.a1 - s.a0 > 0.5 && (
-                    <text x={s.px} y={s.py + 6} textAnchor="middle" fontFamily="Chakra Petch" fontWeight="700" fontSize={Math.min(26, geo.R * 0.2)} fill="#fff">{initials(s.d)}</text>
+                    <text x={s.px} y={s.py + 6} textAnchor="middle" fontFamily="Agdasima" fontWeight="700" fontSize={Math.min(26, geo.R * 0.2)} fill="#fff">{initials(s.d)}</text>
                   )}
                   <path d={sector(0, geo.R, s.a0, s.a1)} fill={`url(#${uid}g${s.i})`} />
                   <path d={sector(geo.R - geo.rt, geo.R, s.a0, s.a1)} fill={s.color} />
@@ -215,7 +215,7 @@ export function DeckAvatar({ deck, color, other, size = 30 }) {
       <clipPath id={id}><circle cx={r} cy={r} r={r - 1} /></clipPath>
       <circle cx={r} cy={r} r={r - 1} fill={color} />
       {img ? <image x={img.x} y={img.y} width={img.width} height={img.height} href={img.href} clipPath={`url(#${id})`} preserveAspectRatio="none" onError={(e) => (e.currentTarget.style.display = "none")} />
-        : !other && <text x={r} y={r + 4} textAnchor="middle" fontSize={size * 0.36} fontWeight="700" fontFamily="Chakra Petch" fill="#fff">{initials(deck)}</text>}
+        : !other && <text x={r} y={r + 4} textAnchor="middle" fontSize={size * 0.36} fontWeight="700" fontFamily="Agdasima" fill="#fff">{initials(deck)}</text>}
       <circle cx={r} cy={r} r={r - 1.5} fill="none" stroke={color} strokeWidth="3" />
       <circle cx={r} cy={r} r={r - 0.5} fill="none" stroke="var(--line)" strokeWidth="1" />
     </svg>

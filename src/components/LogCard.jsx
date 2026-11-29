@@ -73,7 +73,7 @@ export default function LogCard({ profile, other, onLog, notify, status }) {
     <section className="card log-card relative overflow-hidden" aria-labelledby="logh">
       {/* the one card that does something: cobalt header band, accent edge and a soft glow set it apart */}
       <div className="housing -mx-5 -mt-5 mb-1 px-5 pb-4 pt-5">
-        <h2 id="logh" className="text-[26px] text-white">Log a game</h2>
+        <h2 id="logh" className="text-[32px] text-white">Log a game</h2>
         <p className="m-0 mt-1 text-[13px] text-[#dbe3ff]">Save each game right after it ends.</p>
       </div>
       {status === "loading" && <p className="mb-3 rounded-xl bg-bg px-3 py-2.5 text-sm">Loading your games…</p>}

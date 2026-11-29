@@ -29,13 +29,13 @@ export function loadImg(url) {
 export async function fontsReady() {
   if (!document.fonts) return;
   await Promise.all([
-    document.fonts.load('700 100px "Chakra Petch"'), document.fonts.load('600 40px "Chakra Petch"'),
-    document.fonts.load('400 20px Inter'), document.fonts.load('600 20px Inter'), document.fonts.load('700 20px Inter'),
+    document.fonts.load('700 100px Agdasima'), document.fonts.load('400 40px Agdasima'),
+    document.fonts.load('400 20px "Share Tech"'),
   ]).catch(() => {});
 }
 
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
-const font = (ctx, weight, size, fam = "Inter") => { ctx.font = `${weight} ${size}px ${fam === "Inter" ? "Inter, system-ui, sans-serif" : '"Chakra Petch", Inter, sans-serif'}`; };
+const font = (ctx, weight, size, fam = "Inter") => { ctx.font = fam === "Inter" ? `400 ${size}px "Share Tech", system-ui, sans-serif` : `${weight >= 600 ? 700 : 400} ${size}px Agdasima, "Share Tech", sans-serif`; };
 function fitFont(ctx, text, weight, size, fam, maxW, min = 18) {
   let s = size; font(ctx, weight, s, fam);
   while (s > min && ctx.measureText(text).width > maxW) { s -= 2; font(ctx, weight, s, fam); }

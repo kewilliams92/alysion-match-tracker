@@ -3,7 +3,7 @@
 /* VOICE: a quick, confident game tool — tap, save, back to the ladder.
    IDEA: a digivice scoreboard: cobalt housing, a lit screen, two big result buttons.
    THE ONE BOLD THING: the "What you're facing" pie, where every slice is the boss Digimon you keep running into.
-   TYPE: Chakra Petch for titles and numbers, Inter for text. */
+   TYPE: Agdasima for titles and numbers, Share Tech for text (both self-hosted via Fontsource). */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#eef2fb, #0a1130);
@@ -41,15 +41,15 @@
   --color-loss: var(--loss);
   --color-winbg: var(--winbg);
   --color-lossbg: var(--lossbg);
-  --font-display: "Chakra Petch", Inter, system-ui, sans-serif;
-  --font-sans: Inter, system-ui, sans-serif;
+  --font-display: Agdasima, "Share Tech", system-ui, sans-serif;
+  --font-sans: "Share Tech", system-ui, sans-serif;
 }
 
 @layer base {
 * { min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font-sans); overflow-x: clip; }
-h1, h2, h3 { font-family: var(--font-display); line-height: 1.05; margin: 0; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: .01em; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 }
 
@@ -67,7 +67,7 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.05; margin: 0; tex
 @layer components {
   .wrap { width: 100%; max-width: 1720px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 40px); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; box-shadow: 0 14px 34px -22px rgba(10, 17, 48, .55); }
-  .card > h2 { font-size: 22px; margin-bottom: 14px; }
+  .card > h2 { font-size: 27px; margin-bottom: 14px; }
   .log-card { border: 2px solid var(--cob2); box-shadow: 0 0 0 4px light-dark(rgba(33, 72, 214, .10), rgba(86, 119, 255, .16)), 0 22px 44px -22px light-dark(rgba(33, 72, 214, .55), rgba(86, 119, 255, .5)); }
   .log-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--accent); }
   .lbl { display: block; font-size: 14px; font-weight: 600; color: var(--mute); margin: 14px 0 6px; }

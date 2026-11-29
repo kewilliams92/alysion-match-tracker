@@ -194,3 +194,18 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
 .lbl { font-weight: 500; color: var(--color-text-secondary); font-size: 14px; }
 footer a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
 footer a:hover { color: var(--mute); }
+
+/* sign-in page header: off-white (light) / charcoal (dark) instead of cobalt */
+.housing {
+  background-color: var(--offwhite); color: var(--on-offwhite);
+  background-image: linear-gradient(rgba(31, 29, 26, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(31, 29, 26, .05) 1px, transparent 1px);
+  background-size: 22px 22px, 22px 22px;
+}
+.dark-mode .housing {
+  background-color: #1c1a17; color: #f1ede4;
+  background-image: linear-gradient(rgba(241, 237, 228, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(241, 237, 228, .045) 1px, transparent 1px);
+}
+.dark-mode .housing .card { background: #24221e; }
+/* older buttons on the off-white / ink solid */
+.seg button[aria-pressed="true"] { color: var(--on-solid); }
+.btn-primary { color: var(--on-solid); }

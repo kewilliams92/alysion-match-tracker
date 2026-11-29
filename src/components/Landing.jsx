@@ -47,11 +47,11 @@ export default function Landing() {
       <section className="housing pb-24 pt-12 sm:pt-16">
         <div className="wrap grid max-w-[1280px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
           <div>
-            <motion.p className="m-0 mb-3 text-[15px] font-semibold text-[#ffd2b8]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>For Digimon Alysion players</motion.p>
+            <motion.p className="m-0 mb-3 text-[15px] font-semibold text-[#9a4a1f] dark:text-[#ffd2b8]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>For Digimon Alysion players</motion.p>
             <motion.h1 className="text-[clamp(40px,7vw,72px)] tracking-[-0.01em]" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 24 }}>
               Know your matchups.
             </motion.h1>
-            <p className="m-0 mt-4 max-w-[34em] text-[clamp(17px,2.2vw,20px)] text-[#dbe3ff]">Log every ladder game in two taps. The tracker shows which decks you beat, which ones beat you, and what the field at your rank is playing.</p>
+            <p className="m-0 mt-4 max-w-[34em] text-[clamp(17px,2.2vw,20px)] text-mute">Log every ladder game in two taps. The tracker shows which decks you beat, which ones beat you, and what the field at your rank is playing.</p>
             <motion.div className="mt-8 max-w-[440px] rounded-[22px] bg-card p-5 text-ink shadow-[0_24px_60px_-24px_rgba(0,0,0,.6)]" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, type: "spring", stiffness: 220, damping: 26 }}>
               <h2 className="mb-1.5 text-2xl">Start tracking</h2>
               <p className="hint m-0 mb-3.5">Sign in to save your games. They're private to you.</p>
@@ -68,12 +68,12 @@ export default function Landing() {
               {msg && <p role="status" className="mb-0 mt-3 rounded-xl bg-lossbg px-3 py-2.5 text-sm">{msg}</p>}
             </motion.div>
           </div>
-          <motion.figure className="m-0 rounded-[26px] border border-white/25 bg-white/10 p-2.5 shadow-[0_30px_80px_-30px_rgba(0,0,0,.7)]" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1, duration: 0.5 }}>
+          <motion.figure className="m-0 rounded-[26px] border border-line bg-card/60 p-2.5 shadow-[0_30px_80px_-40px_rgba(0,0,0,.45)]" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1, duration: 0.5 }}>
             <div className="rounded-[18px] bg-card px-4 pb-3 pt-4 text-ink">
               <p className="m-0 font-display text-lg font-bold">What you're facing</p>
               <FieldPie slices={DEMO} total={DEMO_TOTAL} demo />
             </div>
-            <figcaption className="px-2 pb-1 pt-2.5 text-[13px] text-[#dbe3ff]">Example: the decks a Gold player met over 34 games. Yours fills in as you log.</figcaption>
+            <figcaption className="px-2 pb-1 pt-2.5 text-[13px] text-mute">Example: the decks a Gold player met over 34 games. Yours fills in as you log.</figcaption>
           </motion.figure>
         </div>
       </section>

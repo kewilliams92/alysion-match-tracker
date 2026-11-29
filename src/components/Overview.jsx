@@ -41,7 +41,7 @@ export default function Overview({ list, filters, setFilters, deckChoices, rankC
     </div>
   );
   return (
-    <section className={`card ${wide ? "grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] items-end gap-x-6 gap-y-1.5" : ""}`} aria-label="Filters and summary">
+    <section data-tour="overview" className={`card ${wide ? "grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] items-end gap-x-6 gap-y-1.5" : ""}`} aria-label="Filters and summary">
       <div className="flex flex-wrap items-end gap-2.5">
         {sel("fDeck", "Show stats for", deckChoices)}
         {sel("fRank", "At rank", rankChoices)}
@@ -70,7 +70,7 @@ export default function Overview({ list, filters, setFilters, deckChoices, rankC
           </span>
           <span>Streak: <b className="text-ink">{st.k} {st.result === "W" ? (st.k === 1 ? "win" : "wins") : st.k === 1 ? "loss" : "losses"}</b></span>
           <span className="sr-only">Overall {pct(w, list.length)}</span>
-          <motion.button type="button" onClick={onShare} disabled={!list.length} whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}
+          <motion.button type="button" data-tour="share" onClick={onShare} disabled={!list.length} whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}
           title={list.length ? "Make an image of these results to post" : "Log a game first"}
           className="ml-auto flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border-0 bg-accent px-4 text-[15px] font-semibold whitespace-nowrap text-white shadow-[0_10px_22px_-14px_var(--accent)] disabled:cursor-not-allowed disabled:opacity-50">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>

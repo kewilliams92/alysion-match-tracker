@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { pct, fmtD, matchupRows, bestWorstVs, pairings, myDeckRows, plural, verdict, VERDICT_MIN, evenGap, matchupLevel } from "../lib/stats.js";
 import { hay } from "../lib/decks.js";
@@ -96,7 +96,7 @@ function MatchupCheck({ srList, pick, setPick, open, setOpen, boxRef }) {
   );
 }
 
-export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason, nextSeason }) {
+export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason, nextSeason, demoPick }) {
   const rows = matchupRows(list), bw = bestWorstVs(srList);
   // One deck: rate that deck's matchups. All decks: rate each of your decks against each opponent instead,
   // because a combined record mixes decks that do very differently.
@@ -108,6 +108,8 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
   const [arm, setArm] = useState(false); const t = useRef(null);
   const [checkOpen, setCheckOpen] = useState(false), checkRef = useRef(null);
   const [pick, setPick] = useState({ me: "", opp: "" });
+  // the tour opens the check on a sample matchup, and closes it again afterwards
+  useEffect(() => { if (demoPick) { setPick(demoPick); setCheckOpen(true); } else { setCheckOpen(false); setPick({ me: "", opp: "" }); } }, [demoPick]);
   // tapping a row opens the check for that opponent, with the selected deck (or the deck you've played most against it)
   const openRow = (opp) => {
     let me = allDecks ? "" : deck;
@@ -122,7 +124,7 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
     </p>
   );
   return (
-    <section className="card" aria-labelledby="mh">
+    <section className="card" aria-labelledby="mh" data-tour="matchups">
       <h2 id="mh">Matchups{allDecks ? "" : <span className="text-mute">: {deck}</span>}</h2>
       {allDecks && <p className="hint -mt-1.5 mb-3">All your decks. Each line pairs one of your decks with an opponent, so you can see which deck to bring.</p>}
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
@@ -182,7 +184,7 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
 export function MyDecks({ srList }) {
   const rows = myDeckRows(srList);
   return (
-    <section className="card" aria-labelledby="mdh">
+    <section className="card" aria-labelledby="mdh" data-tour="mydecks">
       <h2 id="mdh">My decks</h2>
       <p className="hint -mt-1.5 mb-3">Your record with each deck, and its best and worst matchup (2+ games).</p>
       {rows.length ? (
@@ -229,7 +231,7 @@ export function History({ list, onEdit, onDelete, children }) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const hl = words.length ? list.filter((g) => words.every((x) => (hay(g.myDeck) + " " + hay(g.oppDeck)).includes(x))) : list;
   return (
-    <section className="card @container" aria-labelledby="hh">
+    <section className="card @container" aria-labelledby="hh" data-tour="history">
       <h2 id="hh">Recent games</h2>
       <label htmlFor="hq" className="sr-only">Search games</label>
       <input id="hq" type="search" className="field mb-3" placeholder="Search by either deck, e.g. nidhogg" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />

@@ -327,11 +327,11 @@ export async function drawShareCard(canvas, d) {
 
   // footer
   font(ctx, 500, 22); ctx.fillStyle = SOFTER; ctx.textBaseline = "alphabetic";
-  ctx.textAlign = "left"; ctx.fillText("alysion-match-tracker.vercel.app", P, H - P + 22);
+  ctx.textAlign = "left"; ctx.fillText("alysion-match-tracker.vercel.app  ·  Card art © Bandai, fan project", P, H - P + 22);
   ctx.textAlign = d.format === "portrait" ? "right" : "left";
   const date = new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
   if (d.format === "portrait") ctx.fillText(date, W - P, H - P + 22);
-  else { ctx.textAlign = "right"; ctx.fillText(date, P + colW, H - P + 22); }
+  else { ctx.textAlign = "right"; ctx.fillText(date, W - P, H - P + 22); }
   void COBALT;
   return canvas;
 }

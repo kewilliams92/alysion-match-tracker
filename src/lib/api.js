@@ -3,8 +3,10 @@ import { canon } from "./decks.js";
 
 // Public project settings. The publishable key is meant to be in the browser; row-level security protects the data.
 export const CONFIG = { url: "https://kahjjgcgknwkwpljpvsp.supabase.co", key: "sb_publishable_YgbC8YEKYE1v4lgZRCaazA_kfZBtUpg" };
+const DEMO = import.meta.env.VITE_DEMO === "1"; // the standalone demo page never signs in
 export const sb = createClient(CONFIG.url, CONFIG.key, {
-  auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  auth: DEMO ? { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    : { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
 
 const COLS = "id,my_deck,opp_deck,result,turn_order,rank,played_at";
@@ -15,17 +17,18 @@ export const fromRow = (r) => ({
 export const toRow = (g) => ({
   my_deck: g.myDeck, opp_deck: g.oppDeck, result: g.result, turn_order: g.order, rank: g.rank || "", played_at: new Date(g.t).toISOString(),
 });
-export const EMPTY_PROFILE = { displayName: "", customDecks: [], lastMyDeck: "", lastRank: "", lastOrder: "1st", seasons: [] };
+export const EMPTY_PROFILE = { displayName: "", customDecks: [], lastMyDeck: "", lastRank: "", lastOrder: "1st", seasons: [], tourSeen: true };
 
 export async function loadProfile(uid) {
-  const { data: p, error } = await sb.from("profiles").select("display_name,custom_decks,last_my_deck,last_rank,last_order,seasons").eq("id", uid).maybeSingle();
-  if (!error && !p) { await sb.from("profiles").insert({ id: uid }); return { ...EMPTY_PROFILE }; }
+  const { data: p, error } = await sb.from("profiles").select("display_name,custom_decks,last_my_deck,last_rank,last_order,seasons,tour_seen_at").eq("id", uid).maybeSingle();
+  if (!error && !p) { await sb.from("profiles").insert({ id: uid }); return { ...EMPTY_PROFILE, tourSeen: false }; }
   if (!p) return { ...EMPTY_PROFILE };
   return {
     displayName: p.display_name || "",
     customDecks: [...new Set((p.custom_decks || []).map((x) => canon(String(x))))],
     lastMyDeck: canon(p.last_my_deck || ""), lastRank: p.last_rank || "", lastOrder: p.last_order === "2nd" ? "2nd" : "1st",
     seasons: (p.seasons || []).map(Number).filter((x) => x > 0).sort((a, b) => a - b),
+    tourSeen: !!p.tour_seen_at,
   };
 }
 export async function saveProfileRow(uid, p) {
@@ -33,6 +36,10 @@ export async function saveProfileRow(uid, p) {
     custom_decks: p.customDecks, last_my_deck: p.lastMyDeck, last_rank: p.lastRank, last_order: p.lastOrder, seasons: p.seasons,
   }).eq("id", uid);
   if (error) console.warn("profile save failed", error.message);
+}
+export async function markTourSeen(uid) {
+  const { error } = await sb.from("profiles").update({ tour_seen_at: new Date().toISOString() }).eq("id", uid);
+  if (error) console.warn("tour flag save failed", error.message);
 }
 export async function loadGames(uid) {
   const all = [];
@@ -43,14 +50,23 @@ export async function loadGames(uid) {
   }
   return all.map(fromRow);
 }
+// Errors the database raises for its logging limits
+export class LimitError extends Error { constructor(code, until) { super(code); this.code = code; this.until = until; } }
+const limitOf = (error) => (["daily_limit", "game_limit", "account_locked"].find((c) => error?.message?.includes(c)) || null);
+export async function loadLock(uid) {
+  const { data } = await sb.from("match_locks").select("locked_until,reason").eq("user_id", uid).maybeSingle();
+  return data && Date.parse(data.locked_until) > Date.now() ? { until: Date.parse(data.locked_until), reason: data.reason } : null;
+}
 export async function insertGames(list) {
   const { data, error } = await sb.from("matches").insert(list.map(toRow)).select(COLS);
-  if (error) throw error;
+  if (error) { const c = limitOf(error); throw c ? new LimitError(c) : error; }
+  // a locked account's rows are skipped by the database, so fewer come back
+  if (data.length < list.length) { const lock = await loadLock((await sb.auth.getUser()).data.user?.id); throw new LimitError("account_locked", lock?.until); }
   return data.map(fromRow);
 }
 export async function updateGame(uid, id, g) {
   const { error } = await sb.from("matches").update(toRow(g)).eq("id", id).eq("user_id", uid);
-  if (error) throw error;
+  if (error) { const c = limitOf(error); throw c ? new LimitError(c) : error; }
 }
 export async function deleteGame(uid, id) {
   const { error } = await sb.from("matches").delete().eq("id", id).eq("user_id", uid);

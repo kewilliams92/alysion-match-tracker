@@ -122,6 +122,7 @@ export function DataTools({ games, seasonOf, onImport }) {
     const { fresh, found } = imp.pending; setImp({ ...imp, busy: true, text: "Importing…" });
     const n = await onImport(fresh, found);
     if (n == null) setImp({ ...imp, busy: false, text: "The import stopped partway. Games already added are kept; try the file again to add the rest." });
+    else if (typeof n === "object") setImp({ ...imp, busy: false, text: `Imported ${plural(n.added, "game")}, then stopped: ${n.limit === "daily_limit" ? "you can add up to 500 games a day. Import the same file again tomorrow to add the rest (games already in are skipped)." : n.limit === "game_limit" ? "your account has reached the 10,000-game limit." : "logging is paused on your account."}` });
     else { setImp({ text: `Imported ${plural(n, "game")}.`, pending: null, busy: false }); if (fileRef.current) fileRef.current.value = ""; }
   };
   return (

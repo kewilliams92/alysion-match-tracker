@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { sb, enabledProviders } from "../lib/api.js";
 import FieldPie from "./FieldPie.jsx";
+import Footer from "./Footer.jsx";
 import { deckHue } from "../lib/decks.js";
 
 const DEMO = [
@@ -12,6 +13,10 @@ const DEMO_TOTAL = DEMO.reduce((s, x) => s + x.n, 0);
 
 const Discord = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 .3 13.5.5 18a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1L18.3 21a19.8 19.8 0 0 0 6-3c.4-5.2-.7-9.6-4-13.6ZM8.5 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z" /></svg>
+);
+
+const Google = () => (
+  <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6.1C12.4 13.6 17.7 9.5 24 9.5z" /><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z" /><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6.1z" /><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.8 6.1C6.6 42.6 14.6 48 24 48z" /></svg>
 );
 
 const FEATS = [
@@ -31,9 +36,9 @@ export default function Landing() {
     const err = q.get("error_description");
     if (err) { setMsg("Sign-in didn't finish: " + err.replace(/\+/g, " ")); history.replaceState(null, "", location.pathname); }
   }, []);
-  const signIn = async () => {
+  const signIn = async (provider = "discord") => {
     setBusy(true);
-    const { error } = await sb.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin + location.pathname } });
+    const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } });
     if (error) { setBusy(false); setMsg("Couldn't start sign-in. Try again."); }
   };
 
@@ -49,13 +54,17 @@ export default function Landing() {
             <p className="m-0 mt-4 max-w-[34em] text-[clamp(17px,2.2vw,20px)] text-[#dbe3ff]">Log every ladder game in two taps. The tracker shows which decks you beat, which ones beat you, and what the field at your rank is playing.</p>
             <motion.div className="mt-8 max-w-[440px] rounded-[22px] bg-card p-5 text-ink shadow-[0_24px_60px_-24px_rgba(0,0,0,.6)]" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, type: "spring", stiffness: 220, damping: 26 }}>
               <h2 className="mb-1.5 text-2xl">Start tracking</h2>
-              <p className="hint m-0 mb-3.5">Sign in with Discord to save your games. They're private to you.</p>
-              {prov?.discord !== false ? (
-                <motion.button type="button" disabled={busy} onClick={signIn} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
+              <p className="hint m-0 mb-3.5">Sign in to save your games. They're private to you.</p>
+              {prov?.discord !== false || prov?.google ? (<div className="grid gap-2.5">
+                {prov?.discord !== false && <motion.button type="button" disabled={busy} onClick={() => signIn("discord")} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
                   className="flex min-h-[54px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border-0 bg-[#5865F2] text-[17px] font-semibold text-white shadow-[0_10px_24px_-10px_#5865F2] disabled:opacity-60">
                   <Discord /> Continue with Discord
-                </motion.button>
-              ) : <p className="hint">Sign-in isn't switched on yet.</p>}
+                </motion.button>}
+                {prov?.google && <motion.button type="button" disabled={busy} onClick={() => signIn("google")} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
+                  className="flex min-h-[54px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-line bg-white text-[17px] font-semibold text-[#1f1f1f] disabled:opacity-60">
+                  <Google /> Continue with Google
+                </motion.button>}
+              </div>) : <p className="hint">Sign-in isn't switched on yet.</p>}
               {msg && <p role="status" className="mb-0 mt-3 rounded-xl bg-lossbg px-3 py-2.5 text-sm">{msg}</p>}
             </motion.div>
           </div>
@@ -80,8 +89,8 @@ export default function Landing() {
             </div>
           ))}
         </div>
-        <p className="mt-12 text-[13px] text-mute">Fan-made tracker for the Digimon Alysion simulator. Not affiliated with Bandai. Card art © Bandai, loaded from the official Digimon Card Game card list.</p>
       </section>
+      <Footer />
     </div>
   );
 }

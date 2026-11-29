@@ -19,7 +19,7 @@ function wrapName(name, maxChars) {
 
 /** Pie of the decks you face. Each slice shows that deck's boss, ringed in the slice colour.
  *  slices: [{ d, n, color, other? }] */
-export default function FieldPie({ slices, total, demo = false }) {
+export default function FieldPie({ slices, total, demo = false, autoPin = null }) {
   const [ref, W] = useWidth();
   // hover: pointer over a slice (or a finger holding it); pin: a slice clicked with a mouse stays highlighted
   const [hover, setHover] = useState(null);
@@ -36,7 +36,10 @@ export default function FieldPie({ slices, total, demo = false }) {
     return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", esc); };
   }, [pin]);
   const sliceKey = slices.map((s) => s.d + ":" + s.n).join("|");
-  useEffect(() => { setPin(null); }, [sliceKey]); // data changed: drop the pin
+  useEffect(() => { // data changed: drop the pin. The tour can ask for one slice to be pinned.
+    const i = autoPin ? slices.findIndex((x) => x.d === autoPin) : -1;
+    setPin(i >= 0 ? i : null);
+  }, [sliceKey, autoPin]); // eslint-disable-line react-hooks/exhaustive-deps
   const uid = useId().replace(/:/g, "");
 
   const recLines = Math.max(0, ...slices.map((s) => s.rec?.length || 0));

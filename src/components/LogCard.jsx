@@ -33,7 +33,7 @@ const RESULT = {
   L: { cls: "from-[#e8475a] to-[#b81f31]", word: "Lost", confirm: "Confirm loss?", ink: "text-[#b81f31]" },
 };
 
-export default function LogCard({ profile, other, onLog, notify, status }) {
+export default function LogCard({ profile, other, onLog, notify, status, preview, lock }) {
   const [myDeck, setMyDeck] = useState(profile.lastMyDeck || "");
   const [opp, setOpp] = useState("");
   const [rank, setRank] = useState(profile.lastRank || "");
@@ -70,29 +70,34 @@ export default function LogCard({ profile, other, onLog, notify, status }) {
   }
 
   return (
-    <section className="card log-card relative overflow-hidden" aria-labelledby="logh">
+    <section className="card log-card relative overflow-hidden" aria-labelledby="logh" data-tour="log">
       {/* the one card that does something: cobalt header band, accent edge and a soft glow set it apart */}
       <div className="housing -mx-5 -mt-5 mb-1 px-5 pb-4 pt-5">
         <h2 id="logh" className="text-[32px] text-white">Log a game</h2>
         <p className="m-0 mt-1 text-[13px] text-[#dbe3ff]">Save each game right after it ends.</p>
       </div>
       {status === "loading" && <p className="mb-3 rounded-xl bg-bg px-3 py-2.5 text-sm">Loading your games…</p>}
+      {lock && (
+        <p role="alert" className="mb-3 rounded-xl bg-lossbg px-3 py-2.5 text-sm">
+          <b>Logging is paused until {new Date(lock.until).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}.</b> {lock.reason ? `Reason: ${lock.reason}. ` : ""}This protects the tracker from spam. Your games are safe and you can still view them.
+        </p>
+      )}
       {status === "error" && <p className="mb-3 rounded-xl bg-lossbg px-3 py-2.5 text-sm">Couldn't load your games right now. Refresh to try again.</p>}
-      <DeckCombo id="myDeckQ" label="Your deck" value={myDeck} onChange={(d) => setMyDeck(d)} other={other} placeholder="Type to search, e.g. ragna" />
+      <DeckCombo id="myDeckQ" label="Your deck" value={preview ? preview.myDeck : myDeck} onChange={(d) => setMyDeck(d)} other={other} placeholder="Type to search, e.g. ragna" />
       <label htmlFor="rank" className="lbl">Your rank <span className="font-normal">(the highest number is the last step before you promote)</span></label>
-      <select id="rank" className="field" value={rank} onChange={(e) => setRank(e.target.value)}>
+      <select id="rank" className="field" value={preview ? preview.rank : rank} onChange={(e) => setRank(e.target.value)}>
         <option value="">Choose your rank…</option>
         <RankOptions extra={rank} />
       </select>
-      <DeckCombo id="oppDeckQ" label="Opponent's deck" value={opp} onChange={(d) => setOpp(d)} other={other} placeholder="Type to search, e.g. war" />
+      <DeckCombo id="oppDeckQ" label="Opponent's deck" value={preview ? preview.oppDeck : opp} onChange={(d) => setOpp(d)} other={other} placeholder="Type to search, e.g. war" />
       <span className="lbl" id="orderLbl">Turn order</span>
-      <Seg value={order} onChange={setOrder} label="Turn order" layoutId="orderPill" options={[["1st", "Went 1st"], ["2nd", "Went 2nd"]]} />
+      <Seg value={preview ? preview.order : order} onChange={setOrder} label="Turn order" layoutId="orderPill" options={[["1st", "Went 1st"], ["2nd", "Went 2nd"]]} />
       <div className="mt-5 grid grid-cols-2 gap-3">
         {["W", "L"].map((r) => {
           const c = RESULT[r], on = armed === r;
           return (
             <motion.button
-              key={r} type="button" id={r === "W" ? "won" : "lost"} disabled={saving}
+              key={r} type="button" id={r === "W" ? "won" : "lost"} disabled={saving || !!lock}
               aria-label={on ? (r === "W" ? "Confirm win" : "Confirm loss") : undefined}
               onClick={() => tap(r)}
               whileTap={{ scale: 0.96 }}

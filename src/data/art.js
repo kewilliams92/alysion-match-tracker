@@ -26,6 +26,7 @@ export const ART = {
   "Yellow Kentaurosmon": ["BT3-043", 0.36, 0.13, 0.24],
   "Yellow Varodurumon": ["BT4-049", 0.298, 0.456, 0.21],
   "Green HerculesKabuterimon": ["BT1-081", 0.41, 0.31, 0.24],
+  "Green Nidhoggmon": ["BT4-062", 0.38, 0.25, 0.3],
   "Green BanchoLeomon": ["BT4-061", 0.46, 0.2, 0.24],
   "Green Ceresmon": ["BT3-056", 0.33, 0.32, 0.4],
   "Green MegaGargomon": ["BT3-057", 0.39, 0.3, 0.32],
@@ -48,7 +49,8 @@ export const ART = {
   "Rookie Aggro": ["ST6-05", 0.38, 0.43, 0.45],
   "Purple MaloMyotismon": ["BT3-092", 0.32, 0.3, 0.36],
   "Kimeramon Rookie Rush": ["BT2-077", 0.65, 0.37, 0.34],
-  "Mega Zoo": ["/art/chaosmon.png", 0.5, 0.46, 0.84, 1.1867],
+  "Mega Zoo": ["/art/chaosmon.jpg", 0.36, 0.24, 0.22, 0.7167, true],
 };
 export const CARD_RATIO = 430 / 601;
-export const artUrl = (src) => (src.startsWith("/") ? src : `/card-art/${src}.png`);
+const DEMO = import.meta.env.VITE_DEMO === "1";
+export const artUrl = (src) => (src.startsWith("/") ? (DEMO ? src.slice(1) : src) : DEMO ? `card-art/${src}.jpg` : `/card-art/${src}.png`);

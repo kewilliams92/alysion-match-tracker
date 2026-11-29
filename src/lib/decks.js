@@ -48,7 +48,9 @@ export const COLOR_OF = new Map(CATALOG.flatMap(([c, ds]) => ds.map(([d]) => [d,
 
 export const TIERS = ["Beginner", "Bronze", "Silver", "Gold", "Platinum", "Diamond"];
 export const STEPS = ["I", "II", "III", "IV", "V"];
-export const RANKS = [...TIERS.flatMap((r) => STEPS.map((t) => r + " " + t)), "Master"];
+// Beginner and Bronze have 3 steps; Silver and up have 5; Master has none
+export const stepsFor = (tier) => (tier === "Beginner" || tier === "Bronze" ? STEPS.slice(0, 3) : STEPS);
+export const RANKS = [...TIERS.flatMap((r) => stepsFor(r).map((t) => r + " " + t)), "Master"];
 
 // Every deck the picker offers: the list, then the player's own decks.
 export function decksFlat(other) {

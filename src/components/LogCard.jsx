@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import DeckCombo from "./DeckCombo.jsx";
-import { TIERS, STEPS, RANKS } from "../lib/decks.js";
+import { TIERS, stepsFor, RANKS } from "../lib/decks.js";
 
 export function RankOptions({ extra }) {
   return (
     <>
       {TIERS.map((r) => (
-        <optgroup key={r} label={r}>{STEPS.map((t) => <option key={t}>{r} {t}</option>)}</optgroup>
+        <optgroup key={r} label={r}>{stepsFor(r).map((t) => <option key={t}>{r} {t}</option>)}</optgroup>
       ))}
       <option>Master</option>
       {extra && !RANKS.includes(extra) && <option>{extra}</option>}
@@ -75,7 +75,7 @@ export default function LogCard({ profile, other, onLog, notify, status }) {
       {status === "loading" && <p className="mb-3 rounded-xl bg-bg px-3 py-2.5 text-sm">Loading your games…</p>}
       {status === "error" && <p className="mb-3 rounded-xl bg-lossbg px-3 py-2.5 text-sm">Couldn't load your games right now. Refresh to try again.</p>}
       <DeckCombo id="myDeckQ" label="Your deck" value={myDeck} onChange={(d) => setMyDeck(d)} other={other} placeholder="Type to search, e.g. ragna" />
-      <label htmlFor="rank" className="lbl">Your rank <span className="font-normal">(V is the top tier before you promote)</span></label>
+      <label htmlFor="rank" className="lbl">Your rank <span className="font-normal">(the highest number is the last step before you promote)</span></label>
       <select id="rank" className="field" value={rank} onChange={(e) => setRank(e.target.value)}>
         <option value="">Choose your rank…</option>
         <RankOptions extra={rank} />

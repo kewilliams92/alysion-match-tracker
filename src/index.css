@@ -68,6 +68,8 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.05; margin: 0; tex
   .wrap { width: 100%; max-width: 1720px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 40px); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; box-shadow: 0 14px 34px -22px rgba(10, 17, 48, .55); }
   .card > h2 { font-size: 22px; margin-bottom: 14px; }
+  .log-card { border: 2px solid var(--cob2); box-shadow: 0 0 0 4px light-dark(rgba(33, 72, 214, .10), rgba(86, 119, 255, .16)), 0 22px 44px -22px light-dark(rgba(33, 72, 214, .55), rgba(86, 119, 255, .5)); }
+  .log-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--accent); }
   .lbl { display: block; font-size: 14px; font-weight: 600; color: var(--mute); margin: 14px 0 6px; }
   .field { width: 100%; font: 16px var(--font-sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; min-height: 46px; }
   .field:focus { outline: 3px solid var(--accent); outline-offset: 2px; }

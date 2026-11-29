@@ -1,14 +1,24 @@
 # Alysion Match Tracker
 
-A static site (one `index.html`, no build step) backed by Supabase for sign-in and storage.
+A React app (Vite, Tailwind CSS, Motion) backed by Supabase for sign-in and storage.
+
+## Run it locally
+
+```
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # production build in dist/
+```
+
+Boss art in the "What you're facing" pie comes from the official card list, only for decks in the tracker's list (BT1–BT4 cards plus the Alysion Rubeusdramon and Yukinamon). Head crops live in `src/data/art.js`.
 
 - Supabase project: `alysion-match-tracker` (ref `kahjjgcgknwkwpljpvsp`, region eu-central-1)
 - Database: `profiles` and `matches` tables with row-level security, so each player can only read and change their own rows (schema in `supabase/migrations/`).
-- The publishable key in `index.html` is meant to be public. The database rules protect the data, not the key.
+- The publishable key in `src/lib/api.js` is meant to be public. The database rules protect the data, not the key.
 
 ## 1. Put the site online (Vercel)
 
-Option A, quickest: in Vercel, choose **Add New → Project → Deploy without Git** (or drag this folder onto the Vercel dashboard). Framework preset: **Other**. No build command, output directory is the folder itself.
+Option A, quickest: in Vercel, choose **Add New → Project → Deploy without Git** (or drag this folder onto the Vercel dashboard). Framework preset: **Vite** (also set in `vercel.json`): build command `npm run build`, output directory `dist`.
 
 Option B, auto-updates: push this folder to a GitHub repo, then **Add New → Project → Import** that repo in Vercel (preset **Other**). Every push redeploys.
 

@@ -1,0 +1,59 @@
+export const pct = (w, n) => (n ? Math.round((w / n) * 1000) / 10 + "%" : "–");
+export const rate = (w, n) => (n ? w / n : 0);
+export const fmtD = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+export const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+
+export function seasonOf(seasons, t) { let n = 1; for (const s of seasons) if (t >= s) n++; return n; }
+export function seasonLabel(seasons, n) {
+  const st = n > 1 ? seasons[n - 2] : null, en = n <= seasons.length ? seasons[n - 1] : null;
+  return `Season ${n}` + (st && en ? ` (${fmtD(st)} – ${fmtD(en)})` : st ? ` (since ${fmtD(st)})` : en ? ` (until ${fmtD(en)})` : "");
+}
+
+function tally(list, key) {
+  const m = new Map();
+  for (const g of list) {
+    const k = g[key], r = m.get(k) || { d: k, n: 0, w: 0, n1: 0, w1: 0, n2: 0, w2: 0 };
+    r.n++; if (g.result === "W") r.w++;
+    if (g.order === "1st") { r.n1++; if (g.result === "W") r.w1++; } else { r.n2++; if (g.result === "W") r.w2++; }
+    m.set(k, r);
+  }
+  return [...m.values()].sort((a, b) => b.n - a.n || a.d.localeCompare(b.d));
+}
+export const matchupRows = (list) => tally(list, "oppDeck");
+
+// Best of my decks against each opponent (2+ games)
+export function bestDeckVs(list) {
+  const vs = new Map();
+  for (const g of list) {
+    const k = g.oppDeck + "\u0000" + g.myDeck, r = vs.get(k) || { opp: g.oppDeck, me: g.myDeck, n: 0, w: 0 };
+    r.n++; if (g.result === "W") r.w++; vs.set(k, r);
+  }
+  const best = new Map();
+  for (const r of vs.values()) {
+    if (r.n < 2) continue;
+    const b = best.get(r.opp);
+    if (!b || r.w / r.n > b.w / b.n || (r.w / r.n === b.w / b.n && r.n > b.n)) best.set(r.opp, r);
+  }
+  return best;
+}
+export function myDeckRows(list) {
+  const m = new Map();
+  for (const g of list) {
+    const r = m.get(g.myDeck) || { d: g.myDeck, n: 0, w: 0, o: new Map() };
+    r.n++; if (g.result === "W") r.w++;
+    const o = r.o.get(g.oppDeck) || { d: g.oppDeck, n: 0, w: 0 }; o.n++; if (g.result === "W") o.w++; r.o.set(g.oppDeck, o);
+    m.set(g.myDeck, r);
+  }
+  return [...m.values()].sort((a, b) => b.n - a.n || a.d.localeCompare(b.d)).map((r) => {
+    const o = [...r.o.values()].filter((x) => x.n >= 2);
+    const best = o.slice().sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n)[0];
+    const worst = o.slice().sort((a, b) => a.w / a.n - b.w / b.n || b.n - a.n)[0];
+    return { ...r, best, worst: worst && worst !== best ? worst : null };
+  });
+}
+// Current streak; list is newest first
+export function streak(list) {
+  if (!list.length) return null;
+  let k = 0; while (k < list.length && list[k].result === list[0].result) k++;
+  return { k, result: list[0].result };
+}

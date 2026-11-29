@@ -1,0 +1,66 @@
+// Deck list, old-name aliases, search nicknames and ranks.
+export const CATALOG = [
+  ["Red", [["Red Rubeusdramon", "Tier 2"], ["Red Omnimon", "Tier 3"], ["Red-Yellow ShineGreymon", "Tier 3"], ["Red RagnaLoardmon", "Tier 3"], ["Red BlitzGreymon", "Tier 3"], ["Red Agunimon", "Investment"], ["Red Gallantmon", "Investment"], ["Red WarGreymon-Omnimon", "Investment"]]],
+  ["Blue", [["Blue Imperialdramon", "Tier 2"], ["Blue-Green Rookie Rush", "Tier 2"], ["Blue Yukinamon", "Tier 2"], ["Blue UlforceVeedramon", "Tier 2"], ["Blue Omnimon", "Tier 3"], ["Blue MirageGaogamon", "Tier 3"]]],
+  ["Yellow", [["Yellow WarGreymon", "Tier 1"], ["Yellow-Red Security Control", "Tier 2"], ["Yellow ShineGreymon", "Tier 3"], ["Yellow WarGreymon-ShineGreymon", "Unranked"], ["Yellow Seraphimon", "Unranked"], ["Yellow Kentaurosmon", "Unranked"], ["Yellow Varodurumon", "Unranked"]]],
+  ["Green", [["Green HerculesKabuterimon", "Tier 1"], ["Green BanchoLeomon", "Tier 2"], ["Green Ceresmon", "Tier 3"], ["Green MegaGargomon", "Unranked"], ["Green RustTyrannomon", "Save Your Gems"]]],
+  ["Black", [["Black Zephagamon", "Tier 1"], ["Black WarGreymon-CresGarurumon", "Tier 3"], ["Black Diaboromon", "Investment"], ["Black Craniamon", "Unranked"], ["Black D-Brigade Rush", "Unranked"], ["Black BlackWarGreymon", "Unranked"], ["Black Blastmon", "Unranked"]]],
+  ["Purple", [["Purple Anubismon-Mastemon", "Tier 2"], ["Purple MetalGarurumon", "Tier 2"], ["Purple MetalGarurumon (Promo)", "Unranked"], ["Purple-Blue Plutomon", "Tier 2"], ["Purple Plutomon", "Tier 2"], ["Purple Beelzemon-Millenniummon", "Investment"], ["Purple DanDevimon", "Investment"], ["Purple Piedmon", "Unranked"], ["Purple Rookie Aggro", "Unranked"], ["Purple MaloMyotismon", "Unranked"]]],
+  ["Multicolor", [["Kimeramon Rookie Rush", "Tier 2"], ["Mega Zoo", "Tier 3"]]],
+];
+
+// Old names from earlier versions of the list, merged into today's names
+const ALIAS = {
+  "Green Toolbox": "Green HerculesKabuterimon", "Green Nidhoggmon Control": "Green HerculesKabuterimon", "Green Nidhoggmon": "Green HerculesKabuterimon",
+  "Purple Anubismon (Lucemon)": "Purple Anubismon-Mastemon", "Yellow-Purple Mastemon": "Purple Anubismon-Mastemon",
+  "Yellow WarGreymon-ShineGreymon Hybrid": "Yellow WarGreymon-ShineGreymon", "Yellow WarGreymon–ShineGreymon Hybrid": "Yellow WarGreymon-ShineGreymon",
+  "Red Omnimon Turbo": "Red Omnimon", "Red-Yellow ShineGreymon Hybrid": "Red-Yellow ShineGreymon", "Red Hybrid (Agunimon)": "Red Agunimon",
+  "Blue Omnimon (MetalGarurumon)": "Blue Omnimon", "Blue Yukinamon Control": "Blue Yukinamon", "Yellow Seraphimon Angels": "Yellow Seraphimon",
+  "Green Puppetmon Turbo": "Green Puppetmon", "Black Craniamon Blocker": "Black Craniamon", "Black Zephagamon Blocker": "Black Zephagamon",
+  "Purple Beelzemon / Millenniummon": "Purple Beelzemon-Millenniummon", "Purple Piedmon Control": "Purple Piedmon",
+};
+export const canon = (d) => ALIAS[d] || d;
+
+// Short names players actually type. Search matches these as well as the full name.
+const NICK = {
+  "Green HerculesKabuterimon": "toolbox herc hercules herculeskabuterimon kabuterimon nidhogg nidhoggmon grankuwagamon granku gran chaos digisorption",
+  "Green RustTyrannomon": "rusty rust", "Black Zephagamon": "zeph zepha blocker", "Mega Zoo": "megazoo zoo ragna chaosmon valdur",
+  "Black Craniamon": "crani blocker", "Yellow-Red Security Control": "seccon sec con security control magnaangemon",
+  "Blue-Green Rookie Rush": "rr rookie rush veemon", "Kimeramon Rookie Rush": "rr rookie rush kimera",
+  "Red Omnimon": "omni omega turbo", "Blue Omnimon": "omni omega metalgarurumon", "Red-Yellow ShineGreymon": "shine hybrid",
+  "Yellow ShineGreymon": "shine", "Yellow WarGreymon": "wg war wargrey", "Yellow WarGreymon-ShineGreymon": "wg war shine hybrid",
+  "Red RagnaLoardmon": "ragna", "Red BlitzGreymon": "blitz", "Red Rubeusdramon": "rubeus rubi", "Red Agunimon": "hybrid aldamon agu",
+  "Red Gallantmon": "gallant dukemon", "Red WarGreymon-Omnimon": "wg war omni", "Blue Imperialdramon": "imperial impy paildramon",
+  "Blue Yukinamon": "yuki", "Blue UlforceVeedramon": "ulforce v-tamer", "Blue MirageGaogamon": "mirage gao", "Yellow Seraphimon": "sera angels",
+  "Yellow Kentaurosmon": "kentauros", "Yellow Varodurumon": "varo", "Green BanchoLeomon": "bancho leomon", "Green Ceresmon": "ceres",
+  "Green Puppetmon": "puppet", "Green MegaGargomon": "megaga gargo", "Black WarGreymon-CresGarurumon": "cres reboot wg", "Black Diaboromon": "diabo",
+  "Black D-Brigade Rush": "dbrigade brigade commandramon darkdramon", "Black BlackWarGreymon": "bwg blackwar", "Black Blastmon": "blast",
+  "Purple Anubismon-Mastemon": "anubis mastemon lucemon", "Purple MetalGarurumon": "mgg metalgaruru", "Purple MetalGarurumon (Promo)": "mgg metalgaruru promo", "Purple-Blue Plutomon": "pluto lilith lilithmon",
+  "Purple Plutomon": "pluto", "Purple Beelzemon-Millenniummon": "beelze millennium lilith lilithmon", "Purple DanDevimon": "dandevi",
+  "Purple Piedmon": "pied", "Purple Rookie Aggro": "rookie aggro", "Purple MaloMyotismon": "malo myotismon",
+};
+export const hay = (d) => (d + " " + (NICK[d] || "")).toLowerCase();
+
+export const TIER = new Map(CATALOG.flatMap(([, ds]) => ds));
+export const KNOWN = [...TIER.keys()];
+export const COLOR_OF = new Map(CATALOG.flatMap(([c, ds]) => ds.map(([d]) => [d, c])));
+
+export const TIERS = ["Beginner", "Bronze", "Silver", "Gold", "Platinum", "Diamond"];
+export const STEPS = ["I", "II", "III", "IV", "V"];
+export const RANKS = [...TIERS.flatMap((r) => STEPS.map((t) => r + " " + t)), "Master"];
+
+// Every deck the picker offers: the list, then the player's own decks.
+export function decksFlat(other) {
+  return [
+    ...CATALOG.flatMap(([c, ds]) => ds.map(([d, t]) => ({ d, t, c }))),
+    ...other.map((d) => ({ d, t: "", c: "Your other decks" })),
+  ];
+}
+export function matchWords(x, words) {
+  const h = hay(x.d) + " " + x.c.toLowerCase();
+  return words.every((w) => h.includes(w));
+}
+// Boss name without the colour words, for tight labels ("Purple-Blue Plutomon" -> "Plutomon")
+export function bossName(d) {
+  return d.replace(/^(Red|Blue|Yellow|Green|Black|Purple|White)(-(Red|Blue|Yellow|Green|Black|Purple|White))*\s+/, "");
+}

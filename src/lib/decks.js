@@ -1,16 +1,20 @@
 // Deck list, old-name aliases, search nicknames and ranks.
 export const CATALOG = [
   ["Red", [["Red Rubeusdramon", "Tier 2"], ["Red Omnimon", "Tier 3"], ["Red-Yellow ShineGreymon", "Tier 3"], ["Red RagnaLoardmon", "Tier 3"], ["Red BlitzGreymon", "Tier 3"], ["Red Agunimon", "Investment"], ["Red Gallantmon", "Investment"], ["Red WarGreymon-Omnimon", "Investment"]]],
-  ["Blue", [["Blue Imperialdramon", "Tier 2"], ["Blue-Green Rookie Rush", "Tier 2"], ["Blue Yukinamon", "Tier 2"], ["Blue UlforceVeedramon", "Tier 2"], ["Blue Omnimon", "Tier 3"], ["Blue MirageGaogamon", "Tier 3"]]],
-  ["Yellow", [["Yellow WarGreymon", "Tier 1"], ["Yellow-Red Security Control", "Tier 2"], ["Yellow ShineGreymon", "Tier 3"], ["Yellow WarGreymon-ShineGreymon", "Unranked"], ["Yellow Seraphimon", "Unranked"], ["Yellow Kentaurosmon", "Unranked"], ["Yellow Varodurumon", "Unranked"]]],
+  ["Blue", [["Blue Imperialdramon", "Tier 2"], ["Rookie Rush", "Tier 2"], ["Blue Yukinamon", "Tier 2"], ["Blue UlforceVeedramon", "Tier 2"], ["Blue Omnimon", "Tier 3"], ["Blue MirageGaogamon", "Tier 3"]]],
+  ["Yellow", [["Yellow WarGreymon", "Tier 1"], ["Security Control", "Tier 2"], ["Yellow ShineGreymon", "Tier 3"], ["Yellow WarGreymon-ShineGreymon", "Unranked"], ["Yellow Seraphimon", "Unranked"], ["Yellow Kentaurosmon", "Unranked"], ["Yellow Varodurumon", "Unranked"]]],
   ["Green", [["Green HerculesKabuterimon", "Tier 1"], ["Green BanchoLeomon", "Tier 2"], ["Green Ceresmon", "Tier 3"], ["Green MegaGargomon", "Unranked"], ["Green RustTyrannomon", "Save Your Gems"]]],
-  ["Black", [["Black Zephagamon", "Tier 1"], ["Black WarGreymon-CresGarurumon", "Tier 3"], ["Black Diaboromon", "Investment"], ["Black Craniamon", "Unranked"], ["Black D-Brigade Rush", "Unranked"], ["Black BlackWarGreymon", "Unranked"], ["Black Blastmon", "Unranked"]]],
-  ["Purple", [["Purple Anubismon-Mastemon", "Tier 2"], ["Purple MetalGarurumon", "Tier 2"], ["Promo Purple MetalGarurumon", "Unranked"], ["Purple-Blue Plutomon", "Tier 2"], ["Purple Plutomon", "Tier 2"], ["Purple Beelzemon-Millenniummon", "Investment"], ["Purple DanDevimon", "Investment"], ["Purple Piedmon", "Unranked"], ["Purple Rookie Aggro", "Unranked"], ["Purple MaloMyotismon", "Unranked"]]],
+  ["Black", [["Black Zephagamon", "Tier 1"], ["Black WarGreymon-CresGarurumon", "Tier 3"], ["Black Diaboromon", "Investment"], ["Black Craniamon", "Unranked"], ["D-Brigade Rush", "Unranked"], ["Black BlackWarGreymon", "Unranked"], ["Black Blastmon", "Unranked"]]],
+  ["Purple", [["Purple Anubismon-Mastemon", "Tier 2"], ["Purple MetalGarurumon", "Tier 2"], ["Promo Purple MetalGarurumon", "Unranked"], ["Purple-Blue Plutomon", "Tier 2"], ["Purple Plutomon", "Tier 2"], ["Purple Beelzemon-Millenniummon", "Investment"], ["Purple DanDevimon", "Investment"], ["Purple Piedmon", "Unranked"], ["Rookie Aggro", "Unranked"], ["Purple MaloMyotismon", "Unranked"]]],
   ["Multicolor", [["Kimeramon Rookie Rush", "Tier 2"], ["Mega Zoo", "Tier 3"]]],
 ];
 
 // Old names from earlier versions of the list, merged into today's names
 const ALIAS = {
+  "Blue-Green Rookie Rush": "Rookie Rush",
+  "Yellow-Red Security Control": "Security Control",
+  "Black D-Brigade Rush": "D-Brigade Rush",
+  "Purple Rookie Aggro": "Rookie Aggro",
   "Purple MetalGarurumon (Promo)": "Promo Purple MetalGarurumon",
   "Green Toolbox": "Green HerculesKabuterimon", "Green Nidhoggmon Control": "Green HerculesKabuterimon", "Green Nidhoggmon": "Green HerculesKabuterimon",
   "Purple Anubismon (Lucemon)": "Purple Anubismon-Mastemon", "Yellow-Purple Mastemon": "Purple Anubismon-Mastemon",
@@ -26,8 +30,8 @@ export const canon = (d) => ALIAS[d] || d;
 const NICK = {
   "Green HerculesKabuterimon": "toolbox herc hercules herculeskabuterimon kabuterimon nidhogg nidhoggmon grankuwagamon granku gran chaos digisorption",
   "Green RustTyrannomon": "rusty rust", "Black Zephagamon": "zeph zepha blocker", "Mega Zoo": "megazoo zoo ragna chaosmon valdur",
-  "Black Craniamon": "crani blocker", "Yellow-Red Security Control": "seccon sec con security control magnaangemon",
-  "Blue-Green Rookie Rush": "rr rookie rush veemon", "Kimeramon Rookie Rush": "rr rookie rush kimera",
+  "Black Craniamon": "crani blocker", "Security Control": "seccon sec con security control magnaangemon yellow red",
+  "Rookie Rush": "rr rookie rush veemon blue green", "Kimeramon Rookie Rush": "rr rookie rush kimera",
   "Red Omnimon": "omni omega turbo", "Blue Omnimon": "omni omega metalgarurumon", "Red-Yellow ShineGreymon": "shine hybrid",
   "Yellow ShineGreymon": "shine", "Yellow WarGreymon": "wg war wargrey", "Yellow WarGreymon-ShineGreymon": "wg war shine hybrid",
   "Red RagnaLoardmon": "ragna", "Red BlitzGreymon": "blitz", "Red Rubeusdramon": "rubeus rubi", "Red Agunimon": "hybrid aldamon agu",
@@ -35,10 +39,10 @@ const NICK = {
   "Blue Yukinamon": "yuki", "Blue UlforceVeedramon": "ulforce v-tamer", "Blue MirageGaogamon": "mirage gao", "Yellow Seraphimon": "sera angels",
   "Yellow Kentaurosmon": "kentauros", "Yellow Varodurumon": "varo", "Green BanchoLeomon": "bancho leomon", "Green Ceresmon": "ceres",
   "Green Puppetmon": "puppet", "Green MegaGargomon": "megaga gargo", "Black WarGreymon-CresGarurumon": "cres reboot wg", "Black Diaboromon": "diabo",
-  "Black D-Brigade Rush": "dbrigade brigade commandramon darkdramon", "Black BlackWarGreymon": "bwg blackwar", "Black Blastmon": "blast",
+  "D-Brigade Rush": "dbrigade brigade commandramon darkdramon black", "Black BlackWarGreymon": "bwg blackwar", "Black Blastmon": "blast",
   "Purple Anubismon-Mastemon": "anubis mastemon lucemon", "Purple MetalGarurumon": "mgg metalgaruru", "Promo Purple MetalGarurumon": "mgg metalgaruru promo", "Purple-Blue Plutomon": "pluto lilith lilithmon",
   "Purple Plutomon": "pluto", "Purple Beelzemon-Millenniummon": "beelze millennium lilith lilithmon", "Purple DanDevimon": "dandevi",
-  "Purple Piedmon": "pied", "Purple Rookie Aggro": "rookie aggro", "Purple MaloMyotismon": "malo myotismon",
+  "Purple Piedmon": "pied", "Rookie Aggro": "rookie aggro elecmon purple", "Purple MaloMyotismon": "malo myotismon",
 };
 export const hay = (d) => (d + " " + (NICK[d] || "")).toLowerCase();
 

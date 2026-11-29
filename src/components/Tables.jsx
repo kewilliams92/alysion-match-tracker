@@ -35,11 +35,11 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-bg p-3">
           <h3 className="mb-1.5 text-base">{allDecks ? "Your favored pairings" : "Favored against"}</h3>
-          {good.length ? good.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Favored {allDecks ? "pairings" : "matchups"} show here: {VERDICT_MIN}+ games and winning by 3 or more.</p>}
+          {good.length ? good.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Favored {allDecks ? "pairings" : "matchups"} show here: {VERDICT_MIN}+ games and winning by more than luck alone explains.</p>}
         </div>
         <div className="rounded-2xl bg-bg p-3">
           <h3 className="mb-1.5 text-base">{allDecks ? "Your unfavored pairings" : "Unfavored against"}</h3>
-          {bad.length ? bad.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Unfavored {allDecks ? "pairings" : "matchups"} show here: {VERDICT_MIN}+ games and losing by 3 or more.</p>}
+          {bad.length ? bad.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Unfavored {allDecks ? "pairings" : "matchups"} show here: {VERDICT_MIN}+ games and losing by more than luck alone explains.</p>}
         </div>
       </div>
       {rows.length ? (

@@ -81,10 +81,12 @@ export function streak(list) {
   return { k, result: list[0].result };
 }
 
-// Matchup verdict: needs 10+ games. Within 2 games of even (e.g. 6–4, 5–5, 4–6) is Even.
-export const VERDICT_MIN = 10, EVEN_MARGIN = 2;
+// Matchup verdict: needs 10+ games. Even while the win-loss gap is no bigger than the square root of the
+// games played (how much luck alone can swing a record), and always Even between 45% and 55%.
+export const VERDICT_MIN = 10;
+export const evenGap = (n) => Math.max(Math.sqrt(n), 0.1 * n);
 export function verdict(w, n) {
   if (n < VERDICT_MIN) return null;
-  const diff = w - (n - w);
-  return diff > EVEN_MARGIN ? "Favored" : diff < -EVEN_MARGIN ? "Unfavored" : "Even";
+  const diff = w - (n - w), gap = evenGap(n);
+  return diff > gap ? "Favored" : diff < -gap ? "Unfavored" : "Even";
 }

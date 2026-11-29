@@ -242,7 +242,7 @@ export function History({ list, onEdit, onDelete, children }) {
   const turn = (d) => { setPg(Math.max(0, Math.min(pages - 1, p + d))); document.getElementById("hh")?.closest("section")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
   return (
     <section className="card @container" aria-labelledby="hh" data-tour="history">
-      <h2 id="hh">Recent games</h2>
+      <h2 id="hh">All games</h2>
       <label htmlFor="hq" className="sr-only">Search games</label>
       <input id="hq" type="search" className="field mb-3" placeholder="Search by either deck, e.g. nidhogg" autoComplete="off" value={q} onChange={(e) => { setQ(e.target.value); setPg(0); }} />
       {hl.length ? (

@@ -4,14 +4,16 @@ import { motion, AnimatePresence } from "motion/react";
 // First-run tour. The page is dimmed and can't be clicked; a cut-out slides from box to box.
 export const TOUR_STEPS = [
   { id: "welcome", title: "Welcome to the tracker", body: "Log every ladder game in two taps, and the tracker shows which matchups you win, which ones you lose, and what the field at your rank is playing. This quick tour uses sample games, so take a look around.", center: true },
-  { id: "log", target: "log", title: "Log a game", body: "This is where you'll spend most of your time. Pick your deck (short names like “zeph” or “herc” work), your rank, their deck and who went first. Then tap Won or Lost, and tap again to confirm. You can undo for a few seconds, and their deck clears for your next game." },
-  { id: "overview", target: "overview", title: "Your numbers at a glance", body: "Your win rate, record, and how you do going 1st or 2nd. Use the filters to look at one deck, one rank or one season." },
-  { id: "share", target: "share", title: "Download winrate", body: "Make an image of your results to post on Discord or social media. Pick one deck to show off its record, or a whole season.", pad: 8 },
+  { id: "log", target: "log", view: "home", title: "Log a game", body: "This is where you'll spend most of your time. Pick your deck (short names like “zeph” or “herc” work), your rank, their deck and who went first. Then tap Won or Lost, and tap again to confirm. You can undo for a few seconds, and their deck clears for your next game." },
+  { id: "overview", target: "overview", view: "home", title: "Your numbers at a glance", body: "Your win rate, record, and how you do going 1st or 2nd. Use the filters at the top to look at one deck, one rank or one season." },
+  { id: "trend", target: "trend", view: "home", title: "Win rate over time", body: "How your win rate moves after every game. Hover or tap the line to see any game." },
+  { id: "share", target: "share", view: "home", title: "Download winrate", body: "Make an image of your results to post on Discord or social media. Pick one deck to show off its record, or a whole season.", pad: 8 },
+  { id: "details", target: "details", view: "home", title: "Matchups and games", body: "When you want the full picture, open this. It has the decks you're facing, your matchups and every game you've logged." },
+  { id: "field", target: "field", view: "field", title: "What you're facing", body: "The decks you run into at your rank, each with its signature Digimon. Hover or press a slice to see how you do against it." },
   { id: "matchups", target: "matchups", view: "matchups", title: "Matchups", body: "Your record against every deck. After 10 games a matchup is marked Favored, Even or Unfavored. Open “Check a matchup” (or tap a row) to see where it sits on the scale and whether going 1st or 2nd is better." },
-  { id: "field", target: "field", view: "trends", title: "What you're facing", body: "The decks you run into at your rank, each with its signature Digimon. Hover or press a slice to see how you do against it." },
-  { id: "trend", target: "trend", view: "trends", title: "Win rate over time", body: "How your win rate moves after every game. Hover or tap the line to see any game." },
   { id: "mydecks", target: "mydecks", view: "mydecks", title: "My decks", body: "Your record with each deck you play, plus its best and worst matchup, so you know which deck to queue with." },
-  { id: "history", target: "history", view: "history", title: "Recent games", body: "Every game you've logged. Search by deck, fix a mistake with Edit, delete a game, or download all your games as a spreadsheet." },
+  { id: "history", target: "history", view: "history", title: "All games", body: "Every game you've logged. Search by deck, fix a mistake with Edit, delete a game, or download all your games as a spreadsheet." },
+  { id: "back", target: "back", view: "history", title: "Back to logging", body: "This button takes you back to Log a game and your numbers." },
   { id: "done", title: "You're ready", body: "These sample games disappear when the tour ends. Log your first real game and the tracker fills in from there. You can replay this tour any time from Take the tour at the top.", center: true },
 ];
 

@@ -18,7 +18,8 @@ import { Avatar } from "@/components/base/avatar/avatar";
 import { Dropdown } from "@/components/base/dropdown/dropdown";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/application/tabs/tabs";
 import { Button as AriaButton } from "react-aria-components";
-import { LogOut01, Compass03 } from "@untitledui/icons";
+import { LogOut01, Compass03, ArrowLeft, ArrowRight } from "@untitledui/icons";
+import { DeckAvatar } from "./FieldPie.jsx";
 import LogBox from "./simple/LogBox.jsx";
 import NumbersCard from "./simple/NumbersCard.jsx";
 
@@ -26,7 +27,7 @@ const ALL = "__all__", RALL = "__allranks__", SCUR = "__cur__", SALL = "__allsea
 const SLOTS = ["--s1", "--s2", "--s3", "--s4", "--s5", "--s6", "--s7"];
 const NO_SEASONS = [];
 const limitMsg = (e) => (e?.code === "daily_limit" ? "You've logged 500 games in the last 24 hours, the daily limit. You can log more tomorrow." : e?.code === "game_limit" ? "Your account has reached the 10,000-game limit." : e?.code === "account_locked" ? "Logging is paused on your account. See the note in Log a game." : null);
-const TABS = [["matchups", "Matchups"], ["mydecks", "My decks"], ["history", "Games"]];
+const TABS = [["matchups", "Matchups"], ["mydecks", "My decks"], ["history", "All games"]];
 
 function Filter({ label, value, choices, onChange }) {
   return (
@@ -46,6 +47,23 @@ export default function SimpleApp({ user }) {
   const desk = useMedia("(min-width: 960px)");
   const [filters, setFilters] = useState({ fDeck: ALL, fRank: RALL, fSeason: SCUR });
   const [view, setView] = useState("matchups");
+  // two pages: home (log a game + numbers) and details (#details); the browser's back button works too
+  const [page, setPage] = useState(() => (location.hash === "#details" ? "details" : "home"));
+  useEffect(() => {
+    const on = () => setPage(location.hash === "#details" ? "details" : "home");
+    addEventListener("hashchange", on); return () => removeEventListener("hashchange", on);
+  }, []);
+  const go = useCallback((p) => {
+    const want = p === "details" ? "#details" : "";
+    if (location.hash !== want) { if (want) location.hash = "details"; else history.pushState(null, "", location.pathname + location.search); }
+    setPage(p); window.scrollTo({ top: 0 });
+  }, []);
+  // the tour moves between pages and tabs
+  const tourView = useCallback((v) => {
+    if (v === "matchups" || v === "mydecks" || v === "history") { setView(v); go("details"); }
+    else if (v === "field") go("details");
+    else go("home");
+  }, [go]);
   const [toast, setToast] = useState(null);
   const [editing, setEditing] = useState(null);
   const tTimer = useRef(null);
@@ -65,7 +83,7 @@ export default function SimpleApp({ user }) {
     setFilters({ fDeck: ALL, fRank: RALL, fSeason: SCUR }); setSharing(false); setEditing(null); setTour(0);
   }
   function endTour(how) {
-    setTour(null); setFilters({ fDeck: ALL, fRank: RALL, fSeason: SCUR }); setView("matchups");
+    setTour(null); setFilters({ fDeck: ALL, fRank: RALL, fSeason: SCUR }); setView("matchups"); go("home");
     T.tourDone();
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (how === "log") setTimeout(() => document.getElementById("myDeckQ")?.focus(), 450);
@@ -156,13 +174,22 @@ export default function SimpleApp({ user }) {
   const deckChoices = [[ALL, "All my decks"], ...mine.map((d) => [d, d])];
   const rankChoices = [[RALL, "All ranks"], ...groups.map((r) => [r, r])];
   const card = "rounded-xl bg-primary shadow-xs ring-1 ring-secondary";
+  const filtersEl = (
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:w-[600px]">
+      <div className="col-span-2 sm:col-span-1"><Filter label="Show stats for" value={fDeck} choices={deckChoices} onChange={(v) => setFilters((f) => ({ ...f, fDeck: v }))} /></div>
+      <Filter label="At rank" value={fRank} choices={rankChoices} onChange={(v) => setFilters((f) => ({ ...f, fRank: v }))} />
+      <Filter label="Season" value={filters.fSeason} choices={seasonChoices} onChange={(v) => setFilters((f) => ({ ...f, fSeason: v }))} />
+    </div>
+  );
 
   return (
     <div className="flex min-h-dvh flex-col bg-secondary">
       <header className="border-b border-secondary bg-primary">
         <div className="mx-auto flex w-full max-w-[1200px] items-center gap-3 px-4 py-3 md:px-8">
-          <span className="grid size-9 place-items-center rounded-lg bg-brand-solid font-display text-xl font-bold text-white">A</span>
-          <span className="font-display text-[22px] leading-none font-bold text-primary">Alysion Match Tracker</span>
+          <a href="#" onClick={(e) => { e.preventDefault(); go("home"); }} className="flex items-center gap-3 rounded-lg outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-4">
+            <span className="grid size-9 place-items-center rounded-lg bg-brand-solid font-display text-xl font-bold text-white">A</span>
+            <span className="font-display text-[22px] leading-none font-bold text-primary">Alysion Match Tracker</span>
+          </a>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden sm:inline-flex"><Button size="sm" color="tertiary" iconLeading={Compass03} onClick={startTour}>Take the tour</Button></span>
             <Dropdown.Root>
@@ -182,43 +209,65 @@ export default function SimpleApp({ user }) {
       </header>
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 md:px-8 md:py-8">
-        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="font-display text-[30px] leading-tight font-bold text-primary md:text-[34px]">Welcome back, {first}</h1>
-            <p className="m-0 mt-1 text-md text-tertiary">{seasonLabel(seasons, cur)} · {plural(inSeason.length, "game")} logged this season</p>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:w-[600px]">
-            <div className="col-span-2 sm:col-span-1"><Filter label="Show stats for" value={fDeck} choices={deckChoices} onChange={(v) => setFilters((f) => ({ ...f, fDeck: v }))} /></div>
-            <Filter label="At rank" value={fRank} choices={rankChoices} onChange={(v) => setFilters((f) => ({ ...f, fRank: v }))} />
-            <Filter label="Season" value={filters.fSeason} choices={seasonChoices} onChange={(v) => setFilters((f) => ({ ...f, fSeason: v }))} />
-          </div>
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
-          <LogBox profile={profile} other={other} onLog={onLog} notify={notify} status={status} lock={tour != null ? null : lock} preview={tour != null ? SAMPLE_LOG : null} />
-          <NumbersCard list={list} onShare={() => setSharing(true)} />
-        </div>
-
-        <section className={`${card} mt-6`} aria-labelledby="fh" data-tour="field">
-          <div className="border-b border-secondary px-5 py-4">
-            <h2 id="fh" className="font-display text-[24px] leading-none text-primary">What you're facing</h2>
-            <p className="m-0 mt-1 text-sm text-tertiary">{field.total ? `${plural(field.total, "game")} against ${plural(field.decks, "deck")}. Hover or press a slice for your record; click to keep it highlighted.` : "The decks you play against show here."}</p>
-          </div>
-          <div className="px-5 py-5">{field.total ? <FieldPie slices={field.slices} total={field.total} autoPin={tourId === "field" ? SAMPLE_PIN : null} /> : <p className="py-8 text-center text-sm text-tertiary">No games for these filters yet.</p>}</div>
-        </section>
-
-        <section className={`${card} legacy mt-6`} aria-label="Matchups, decks and games">
-          <Tabs selectedKey={view} onSelectionChange={(k) => setView(String(k))}>
-            <div className="px-5 pt-3">
-              <TabList type="underline" size="md" aria-label="Tables">
-                {TABS.map(([id, label]) => <Tab key={id} id={id} label={label} />)}
-              </TabList>
+        {page === "home" ? (
+          <>
+            <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <h1 className="font-display text-[30px] leading-tight font-bold text-primary md:text-[34px]">Welcome back, {first}</h1>
+                <p className="m-0 mt-1 text-md text-tertiary">{seasonLabel(seasons, cur)} · {plural(inSeason.length, "game")} logged this season</p>
+              </div>
+              {filtersEl}
             </div>
-            <TabPanel id="matchups" className="px-5 pb-5"><Matchups list={list} srList={sr} allDecks={fDeck === ALL} deck={fDeck} emptyText={emptyText} onNewSeason={onNewSeason} nextSeason={cur + 1} demoPick={tourId === "matchups" ? SAMPLE_CHECK : null} /></TabPanel>
-            <TabPanel id="mydecks" className="px-5 pb-5"><MyDecks srList={sr} /></TabPanel>
-            <TabPanel id="history" className="px-5 pb-5"><History list={list} onEdit={setEditing} onDelete={onDelete}><DataTools games={games} seasonOf={seasonOf} onImport={T.importGames} /></History></TabPanel>
-          </Tabs>
-        </section>
+            <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+              <LogBox profile={profile} other={other} onLog={onLog} notify={notify} status={status} lock={tour != null ? null : lock} preview={tour != null ? SAMPLE_LOG : null} />
+              <NumbersCard list={list} onShare={() => setSharing(true)} />
+            </div>
+            {/* the way into the details page */}
+            <section data-tour="details" className={`${card} mt-6 flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center`} aria-labelledby="dth">
+              {field.slices.length > 0 && (
+                <div className="flex shrink-0 -space-x-2" aria-hidden="true">
+                  {field.slices.slice(0, 4).map((x) => <span key={x.d} className="rounded-full ring-2 ring-bg-primary"><DeckAvatar deck={x.d} color={x.color} size={40} /></span>)}
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <h2 id="dth" className="font-display text-[22px] leading-none text-primary">Matchups and all games</h2>
+                <p className="m-0 mt-1 text-sm text-tertiary">{field.total ? `What you're facing (${plural(field.decks, "deck")}), how each matchup is going, and all ${plural(list.length, "game")}.` : "What you're facing, how each matchup is going, and every game you've logged."}</p>
+              </div>
+              <Button size="lg" color="primary" iconTrailing={ArrowRight} onClick={() => go("details")} className="sm:shrink-0">See details</Button>
+            </section>
+          </>
+        ) : (
+          <>
+            <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <span data-tour="back" className="inline-flex"><Button size="md" color="secondary" iconLeading={ArrowLeft} onClick={() => go("home")}>Back to log a game</Button></span>
+                <h1 className="mt-4 font-display text-[30px] leading-tight font-bold text-primary md:text-[34px]">Matchups and games</h1>
+                <p className="m-0 mt-1 text-md text-tertiary">{seasonLabel(seasons, cur)} · {plural(list.length, "game")} for these filters</p>
+              </div>
+              {filtersEl}
+            </div>
+            <section className={card} aria-labelledby="fh" data-tour="field">
+              <div className="border-b border-secondary px-5 py-4">
+                <h2 id="fh" className="font-display text-[24px] leading-none text-primary">What you're facing</h2>
+                <p className="m-0 mt-1 text-sm text-tertiary">{field.total ? `${plural(field.total, "game")} against ${plural(field.decks, "deck")}. Hover or press a slice for your record; click to keep it highlighted.` : "The decks you play against show here."}</p>
+              </div>
+              <div className="px-5 py-5">{field.total ? <FieldPie slices={field.slices} total={field.total} autoPin={tourId === "field" ? SAMPLE_PIN : null} /> : <p className="py-8 text-center text-sm text-tertiary">No games for these filters yet.</p>}</div>
+            </section>
+            <section className={`${card} legacy mt-6`} aria-label="Matchups, decks and games">
+              <Tabs selectedKey={view} onSelectionChange={(k) => setView(String(k))}>
+                <div className="px-5 pt-3">
+                  <TabList type="underline" size="md" aria-label="Tables">
+                    {TABS.map(([id, label]) => <Tab key={id} id={id} label={label} />)}
+                  </TabList>
+                </div>
+                <TabPanel id="matchups" className="px-5 pb-5"><Matchups list={list} srList={sr} allDecks={fDeck === ALL} deck={fDeck} emptyText={emptyText} onNewSeason={onNewSeason} nextSeason={cur + 1} demoPick={tourId === "matchups" ? SAMPLE_CHECK : null} /></TabPanel>
+                <TabPanel id="mydecks" className="px-5 pb-5"><MyDecks srList={sr} /></TabPanel>
+                <TabPanel id="history" className="px-5 pb-5"><History list={list} onEdit={setEditing} onDelete={onDelete}><DataTools games={games} seasonOf={seasonOf} onImport={T.importGames} /></History></TabPanel>
+              </Tabs>
+            </section>
+            <div className="mt-6 flex justify-center"><Button size="md" color="secondary" iconLeading={ArrowLeft} onClick={() => go("home")}>Back to log a game</Button></div>
+          </>
+        )}
       </main>
       <Footer />
 
@@ -226,7 +275,7 @@ export default function SimpleApp({ user }) {
         initial={{ deck: fDeck, season: filters.fSeason, rank: fRank }} name={name} avatar={avatar} />
       <EditDialog game={editing} other={other} onClose={closeEdit} onSave={onEdit} />
       <Toast toast={toast} onUndo={() => toast?.undo?.()} />
-      {tour != null && <Tour step={tour} setStep={setTour} onEnd={endTour} mobile={!desk} setView={setView} />}
+      {tour != null && <Tour step={tour} setStep={setTour} onEnd={endTour} mobile={!desk} setView={tourView} />}
     </div>
   );
 }

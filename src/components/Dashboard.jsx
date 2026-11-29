@@ -111,7 +111,7 @@ export default function Dashboard({ user }) {
     field: (
       <section className="card" aria-labelledby="fh">
         <h2 id="fh">What you're facing</h2>
-        <p className="hint -mt-1.5 mb-2.5">Share of the decks you've played against{fRank === RALL ? "" : ` at ${fRank}`}, for the season and rank filters (your deck filter doesn't apply here). Hover or press a slice to see your record against that deck.</p>
+        <p className="hint -mt-1.5 mb-2.5">Share of the decks you've played against{fRank === RALL ? "" : ` at ${fRank}`}, for the season and rank filters (your deck filter doesn't apply here). Hover or press a slice to see your record against that deck; click one to keep it highlighted.</p>
         {field.total ? <FieldPie slices={field.slices} total={field.total} /> : <p className="empty">No games for these filters yet.</p>}
         {field.total > 0 && <p className="count">{plural(field.total, "game")} against {plural(field.decks, "deck")}</p>}
       </section>

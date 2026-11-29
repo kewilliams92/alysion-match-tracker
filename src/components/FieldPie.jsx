@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { TAU, headImage, sector, sectorBox, cover, initials } from "../lib/pieGeo.js";
 import { useWidth } from "../lib/hooks.js";
@@ -21,7 +21,22 @@ function wrapName(name, maxChars) {
  *  slices: [{ d, n, color, other? }] */
 export default function FieldPie({ slices, total, demo = false }) {
   const [ref, W] = useWidth();
-  const [hot, setHot] = useState(null);
+  // hover: pointer over a slice (or a finger holding it); pin: a slice clicked with a mouse stays highlighted
+  const [hover, setHover] = useState(null);
+  const [pin, setPin] = useState(null);
+  const hot = hover ?? pin;
+  const press = (i) => (e) => { if (e.pointerType === "mouse") setPin((p) => (p === i ? null : i)); else setHover(i); };
+  const release = (e) => { if (e.pointerType !== "mouse") setHover(null); };
+  // clicking anywhere that isn't a slice, label or deck row clears the pin; so does Escape
+  useEffect(() => {
+    if (pin == null) return;
+    const off = (e) => { if (!e.target.closest?.("[data-slice]")) setPin(null); };
+    const esc = (e) => { if (e.key === "Escape") setPin(null); };
+    document.addEventListener("pointerdown", off); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", esc); };
+  }, [pin]);
+  const sliceKey = slices.map((s) => s.d + ":" + s.n).join("|");
+  useEffect(() => { setPin(null); }, [sliceKey]); // data changed: drop the pin
   const uid = useId().replace(/:/g, "");
 
   const hasRec = slices.some((s) => s.w != null);
@@ -86,7 +101,7 @@ export default function FieldPie({ slices, total, demo = false }) {
           width="100%" height={geo.bot - geo.top}
           role="img" aria-label="Pie chart of opponent decks faced. The list next to it has the same numbers."
           className="block overflow-visible"
-          onPointerLeave={() => setHot(null)}
+          onPointerLeave={() => setHover(null)}
         >
           <defs>
             <filter id={`${uid}blur`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10" /></filter>
@@ -115,10 +130,12 @@ export default function FieldPie({ slices, total, demo = false }) {
                 initial={{ opacity: 0, scale: 0.6, rotate: -40 }}
                 animate={{ opacity: dim ? 0.45 : 1, scale: 1, rotate: 0, x: push * Math.cos(s.mid), y: push * Math.sin(s.mid) }}
                 transition={{ type: "spring", stiffness: 220, damping: 22, delay: hot == null ? 0.08 * k : 0, opacity: { duration: 0.2 } }}
-                onPointerEnter={() => setHot(s.i)}
-                onPointerDown={() => setHot(s.i)}
-                onPointerUp={(e) => { if (e.pointerType !== "mouse") setHot(null); }}
-                onPointerCancel={() => setHot(null)}
+                data-slice
+                onPointerEnter={() => setHover(s.i)}
+                onPointerLeave={() => setHover(null)}
+                onPointerDown={press(s.i)}
+                onPointerUp={release}
+                onPointerCancel={() => setHover(null)}
                 style={{ cursor: "pointer" }}
               >
                 {/* invisible disc keeps the group centred on the pie, so it scales from the middle */}
@@ -151,7 +168,8 @@ export default function FieldPie({ slices, total, demo = false }) {
             const on = hot === l.i, dim = hot != null && !on;
             return (
               <motion.g key={s.d} initial={{ opacity: 0 }} animate={{ opacity: dim ? 0.4 : 1 }} transition={{ delay: hot == null ? 0.35 + 0.06 * k : 0, duration: 0.3 }}
-                onPointerEnter={() => setHot(l.i)} onPointerLeave={() => setHot(null)} style={{ cursor: "default" }}>
+                data-slice onPointerEnter={() => setHover(l.i)} onPointerLeave={() => setHover(null)}
+                onPointerDown={press(l.i)} onPointerUp={release} onPointerCancel={() => setHover(null)} style={{ cursor: "pointer" }}>
                 <polyline points={`${l.ax},${l.ay} ${l.ex},${l.y} ${lx},${l.y}`} fill="none" stroke={s.line || s.color} strokeWidth={on ? 2.5 : 1.5} strokeLinejoin="round" />
                 <circle cx={l.ax} cy={l.ay} r="3" fill={s.line || s.color} stroke="var(--card)" strokeWidth="1.5" />
                 <text x={lx + dir * 6} y={l.y - l.h / 2 + 13} textAnchor={l.right ? "start" : "end"} fontSize="13" fontWeight={on ? 700 : 600} fill="var(--ink)">
@@ -168,8 +186,8 @@ export default function FieldPie({ slices, total, demo = false }) {
         <ul className={`m-0 mt-3 grid list-none gap-x-4 gap-y-1 p-0 text-sm ${W >= 460 ? "grid-cols-2" : ""}`}>
           {geo.slices.map((s) => (
             <li key={s.d} className={`grid min-h-[42px] grid-cols-[30px_1fr_auto] items-center gap-2 rounded-lg px-1.5 py-1 ${hot === s.i ? "bg-bg" : ""}`}
-              onPointerEnter={() => setHot(s.i)} onPointerLeave={() => setHot(null)}
-              onPointerDown={() => setHot(s.i)} onPointerUp={(e) => { if (e.pointerType !== "mouse") setHot(null); }} onPointerCancel={() => setHot(null)}>
+              data-slice onPointerEnter={() => setHover(s.i)} onPointerLeave={() => setHover(null)}
+              onPointerDown={press(s.i)} onPointerUp={release} onPointerCancel={() => setHover(null)}>
               <DeckAvatar deck={s.d} color={s.color} other={s.other} size={30} />
               <span className="min-w-0 leading-tight">
                 <span className="block truncate" title={s.d}>{s.d}</span>

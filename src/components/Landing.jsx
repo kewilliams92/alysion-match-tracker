@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { sb, enabledProviders } from "../lib/api.js";
 import FieldPie from "./FieldPie.jsx";
+import { deckHue } from "../lib/decks.js";
 
 const DEMO = [
-  ["Yellow WarGreymon", 9, "--s1"], ["Green HerculesKabuterimon", 7, "--s2"], ["Red Rubeusdramon", 6, "--s3"],
-  ["Blue Yukinamon", 5, "--s4"], ["Purple Plutomon", 4, "--s5"], ["Mega Zoo", 3, "--s7"],
-].map(([d, n, c]) => ({ d, n, color: `var(${c})` }));
+  ["Yellow WarGreymon", 9], ["Green HerculesKabuterimon", 7], ["Red Rubeusdramon", 6],
+  ["Blue Yukinamon", 5], ["Purple Plutomon", 4], ["Mega Zoo", 3],
+].map(([d, n]) => { const h = deckHue(d); return { d, n, color: `var(--d${h})`, line: h === "Multi" ? "var(--mute)" : `var(--d${h})` }; });
 const DEMO_TOTAL = DEMO.reduce((s, x) => s + x.n, 0);
 
 const Discord = () => (

@@ -1,5 +1,6 @@
 // "Download winrate": draws a shareable image of a player's results on a canvas.
 import { TAU, headImage, sector, sectorBox, cover, initials, sliceSlots } from "./pieGeo.js";
+import { deckHue } from "./decks.js";
 
 export const FORMATS = {
   portrait: { w: 1080, h: 1350, label: "Post (4:5)" },
@@ -8,6 +9,8 @@ export const FORMATS = {
 // light-mode slots of the validated palette (the pie sits on a white panel)
 export const SHARE_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"];
 export const SHARE_OTHER = "#b9c0d6";
+// card colours for decks in the list (the image sits on white, so Black stays dark)
+const HUE_HEX = { Red: "#e8383d", Blue: "#1f7ae0", Yellow: "#f2c200", Green: "#12a356", Black: "#1f1f26", Purple: "#8a4fd6", Multi: "#ffffff" };
 
 const INK = "#0f1733", MUTE = "#5a6488", COBALT = "#2148d6", ACCENT = "#ff6a13";
 const SOFT = "#dbe3ff", SOFTER = "#b9c6f7", WIN = "#19b56a", LOSS = "#e8475a";
@@ -71,7 +74,10 @@ export function shareSlices(list) {
   for (const g of list) { const r = m.get(g.oppDeck) || { d: g.oppDeck, n: 0, w: 0 }; r.n++; if (g.result === "W") r.w++; m.set(g.oppDeck, r); }
   const ranked = [...m.values()].sort((a, b) => b.n - a.n || a.d.localeCompare(b.d));
   const slots = sliceSlots(ranked.map((_, i) => i));
-  const out = ranked.map((r, i) => ({ ...r, color: SHARE_COLORS[slots[i]] }));
+  const out = ranked.map((r, i) => {
+    const hue = deckHue(r.d), color = hue ? HUE_HEX[hue] : SHARE_COLORS[slots[i]];
+    return { ...r, color, line: hue === "Multi" ? MUTE : color, multi: hue === "Multi" };
+  });
   return { slices: out, decks: ranked.length };
 }
 
@@ -152,6 +158,7 @@ function drawSlice(ctx, s, R, rt, panel) {
   ctx.fillStyle = gr; ctx.fill(p);
   ctx.fillStyle = s.color; ctx.fill(new Path2D(sector(R - rt, R, s.a0, s.a1)));
   ctx.restore();
+  if (s.multi) { ctx.strokeStyle = "#c9d0e4"; ctx.lineWidth = 1.5; ctx.stroke(new Path2D(sector(R - rt, R + 0.5, s.a0, s.a1))); }
   ctx.strokeStyle = panel; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.stroke(p);
 }
 function layoutSlices(slices, total, R, rt) {
@@ -198,9 +205,9 @@ async function pieWithLabels(ctx, slices, total, box) {
   }
   for (const l of labels) {
     const s = l.s, dir = l.right ? 1 : -1, ax = (R + 4) * Math.cos(s.mid), ay = (R + 4) * Math.sin(s.mid), ex = (R + 18) * Math.cos(s.mid), lx = dir * (R + gap);
-    ctx.strokeStyle = s.color; ctx.lineWidth = 2.5; ctx.lineJoin = "round";
+    ctx.strokeStyle = s.line || s.color; ctx.lineWidth = 2.5; ctx.lineJoin = "round";
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ex, l.y); ctx.lineTo(lx, l.y); ctx.stroke();
-    ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(ax, ay, 5, 0, TAU); ctx.fill();
+    ctx.fillStyle = s.line || s.color; ctx.beginPath(); ctx.arc(ax, ay, 5, 0, TAU); ctx.fill();
     ctx.textAlign = l.right ? "left" : "right"; ctx.textBaseline = "alphabetic";
     let ty = l.y - l.hh / 2 + 21;
     font(ctx, 600, 23); ctx.fillStyle = INK;
@@ -225,6 +232,7 @@ async function pieWithLegend(ctx, slices, total, box) {
     const im = s.other ? null : headImage(s.d, lx + d / 2, yy + d / 2, d * 1.05);
     if (im && s.imgEl) ctx.drawImage(s.imgEl, im.x, im.y, im.width, im.height);
     ctx.restore(); ctx.strokeStyle = s.color; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(lx + d / 2, yy + d / 2, d / 2 - 2, 0, TAU); ctx.stroke();
+    if (s.multi) { ctx.strokeStyle = "#c9d0e4"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(lx + d / 2, yy + d / 2, d / 2, 0, TAU); ctx.stroke(); }
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     font(ctx, 600, 21); ctx.fillStyle = INK; const nm = clip(ctx, s.d, colW - d - 16); ctx.fillText(nm, lx + d + 14, yy + 20);
     font(ctx, 500, 18); ctx.fillStyle = MUTE; ctx.fillText(shareOf(s, total), lx + d + 14, yy + 44);
@@ -252,6 +260,7 @@ async function pieWithList(ctx, slices, total, box, under = false) {
     const im = headImage(s.d, lx + d / 2, ay + d / 2, d * 1.05);
     if (im && s.imgEl) ctx.drawImage(s.imgEl, im.x, im.y, im.width, im.height);
     ctx.restore(); ctx.strokeStyle = s.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(lx + d / 2, ay + d / 2, d / 2 - 1.5, 0, TAU); ctx.stroke();
+    if (s.multi) { ctx.strokeStyle = "#c9d0e4"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(lx + d / 2, ay + d / 2, d / 2, 0, TAU); ctx.stroke(); }
     ctx.textBaseline = "middle"; font(ctx, 500, fs); const p = shareOf(s, total); const pw = ctx.measureText(p).width;
     ctx.textAlign = "right"; ctx.fillStyle = MUTE; ctx.fillText(p, lx + listW, yy + rowH / 2);
     ctx.textAlign = "left"; font(ctx, 600, fs); ctx.fillStyle = INK; ctx.fillText(clip(ctx, s.d, listW - d - 26 - pw), lx + d + 12, yy + rowH / 2);

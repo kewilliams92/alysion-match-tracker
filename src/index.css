@@ -23,6 +23,9 @@
   --s1: light-dark(#257de0, #338ced); --s2: light-dark(#f47230, #e76624); --s3: light-dark(#00b894, #00a888);
   --s4: light-dark(#f2a600, #d28e05); --s5: light-dark(#ee7fac, #e24d8b); --s6: light-dark(#008a17, #0aac23);
   --s7: light-dark(#6a4ce2, #9887ef); --sOther: light-dark(#b9c0d6, #3f4a78);
+  /* card colours, for pie slices of decks in the list */
+  --dRed: #e8383d; --dBlue: #1f7ae0; --dYellow: #f2c200; --dGreen: #12a356;
+  --dBlack: light-dark(#1f1f26, #5c6273); --dPurple: #8a4fd6; --dMulti: #ffffff;
 }
 
 @theme inline {

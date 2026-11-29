@@ -71,3 +71,14 @@ export function matchWords(x, words) {
 export function bossName(d) {
   return d.replace(/^Promo\s+/, "").replace(/^(Red|Blue|Yellow|Green|Black|Purple|White)(-(Red|Blue|Yellow|Green|Black|Purple|White))*\s+/, "");
 }
+
+// The card colour a deck plays, for the pie. Two-colour decks (and the multicolour group) are "Multi".
+const HUE_WORDS = ["Red", "Blue", "Yellow", "Green", "Black", "Purple"];
+const MULTI = new Set(["Rookie Rush", "Security Control"]);
+export function deckHue(d) {
+  if (MULTI.has(d) || COLOR_OF.get(d) === "Multicolor") return "Multi";
+  if (/^(Red|Blue|Yellow|Green|Black|Purple)-(Red|Blue|Yellow|Green|Black|Purple)\b/.test(d)) return "Multi";
+  const c = COLOR_OF.get(d); if (HUE_WORDS.includes(c)) return c;
+  const w = d.replace(/^Promo\s+/, "").split(/\s+/)[0];
+  return HUE_WORDS.includes(w) ? w : null; // your own decks: only if the name starts with a colour
+}

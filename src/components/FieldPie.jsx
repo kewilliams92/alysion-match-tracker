@@ -141,6 +141,7 @@ export default function FieldPie({ slices, total, demo = false }) {
                   <path d={sector(0, geo.R, s.a0, s.a1)} fill={`url(#${uid}g${s.i})`} />
                   <path d={sector(geo.R - geo.rt, geo.R, s.a0, s.a1)} fill={s.color} />
                 </g>
+                {s.line && s.line !== s.color && <path d={sector(geo.R - geo.rt, geo.R + 0.5, s.a0, s.a1)} fill="none" stroke="var(--line)" strokeWidth="1" />}
                 <path d={sector(0, geo.R, s.a0, s.a1)} fill="none" stroke="var(--card)" strokeWidth="2.5" strokeLinejoin="round" />
               </motion.g>
             );
@@ -151,8 +152,8 @@ export default function FieldPie({ slices, total, demo = false }) {
             return (
               <motion.g key={s.d} initial={{ opacity: 0 }} animate={{ opacity: dim ? 0.4 : 1 }} transition={{ delay: hot == null ? 0.35 + 0.06 * k : 0, duration: 0.3 }}
                 onPointerEnter={() => setHot(l.i)} onPointerLeave={() => setHot(null)} style={{ cursor: "default" }}>
-                <polyline points={`${l.ax},${l.ay} ${l.ex},${l.y} ${lx},${l.y}`} fill="none" stroke={s.color} strokeWidth={on ? 2.5 : 1.5} strokeLinejoin="round" />
-                <circle cx={l.ax} cy={l.ay} r="3" fill={s.color} stroke="var(--card)" strokeWidth="1.5" />
+                <polyline points={`${l.ax},${l.ay} ${l.ex},${l.y} ${lx},${l.y}`} fill="none" stroke={s.line || s.color} strokeWidth={on ? 2.5 : 1.5} strokeLinejoin="round" />
+                <circle cx={l.ax} cy={l.ay} r="3" fill={s.line || s.color} stroke="var(--card)" strokeWidth="1.5" />
                 <text x={lx + dir * 6} y={l.y - l.h / 2 + 13} textAnchor={l.right ? "start" : "end"} fontSize="13" fontWeight={on ? 700 : 600} fill="var(--ink)">
                   {l.lines.map((t, j) => <tspan key={j} x={lx + dir * 6} dy={j ? 15 : 0}>{t}</tspan>)}
                   <tspan x={lx + dir * 6} dy="15" fontSize="12" fontWeight="500" fill="var(--mute)">{s.n} game{s.n === 1 ? "" : "s"} · {pctOf(s.n)}</tspan>
@@ -198,6 +199,7 @@ export function DeckAvatar({ deck, color, other, size = 30 }) {
       {img ? <image x={img.x} y={img.y} width={img.width} height={img.height} href={img.href} clipPath={`url(#${id})`} preserveAspectRatio="none" onError={(e) => (e.currentTarget.style.display = "none")} />
         : !other && <text x={r} y={r + 4} textAnchor="middle" fontSize={size * 0.36} fontWeight="700" fontFamily="Chakra Petch" fill="#fff">{initials(deck)}</text>}
       <circle cx={r} cy={r} r={r - 1.5} fill="none" stroke={color} strokeWidth="3" />
+      <circle cx={r} cy={r} r={r - 0.5} fill="none" stroke="var(--line)" strokeWidth="1" />
     </svg>
   );
 }

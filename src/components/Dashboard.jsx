@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useTracker } from "../lib/useTracker.js";
 import { useMedia } from "../lib/hooks.js";
-import { KNOWN, TIERS } from "../lib/decks.js";
+import { KNOWN, TIERS, deckHue } from "../lib/decks.js";
 import { seasonOf as seasonOfRaw, seasonLabel, plural } from "../lib/stats.js";
 import { sb } from "../lib/api.js";
 import LogCard from "./LogCard.jsx";
@@ -67,7 +67,7 @@ export default function Dashboard({ user }) {
 
   const seasonChoices = [[SCUR, `${seasonLabel(profile.seasons, cur)} · current`], ...Array.from({ length: cur - 1 }, (_, k) => cur - 1 - k).map((n) => [String(n), seasonLabel(profile.seasons, n)]), ...(cur > 1 ? [[SALL, "All seasons"]] : [])];
 
-  // Pie: every deck you face gets its own slice; colour follows the deck where it can
+  // Pie: every deck you face gets its own slice, coloured by the deck's card colour (white for two-colour decks)
   const field = useMemo(() => {
     const c = new Map(), won = new Map();
     for (const g of sr) { c.set(g.oppDeck, (c.get(g.oppDeck) || 0) + 1); if (g.result === "W") won.set(g.oppDeck, (won.get(g.oppDeck) || 0) + 1); }
@@ -75,7 +75,10 @@ export default function Dashboard({ user }) {
     const all = new Map(); for (const g of games) all.set(g.oppDeck, (all.get(g.oppDeck) || 0) + 1);
     const overall = [...all.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map((x) => x[0]);
     const slots = sliceSlots(ranked.map(([d]) => { const k = overall.indexOf(d); return k >= 0 ? k : null; }));
-    const slices = ranked.map(([d, n], i) => ({ d, n, w: won.get(d) || 0, color: `var(${SLOTS[slots[i]]})` }));
+    const slices = ranked.map(([d, n], i) => {
+      const hue = deckHue(d), color = hue ? `var(--d${hue})` : `var(${SLOTS[slots[i]]})`;
+      return { d, n, w: won.get(d) || 0, color, line: hue === "Multi" ? "var(--mute)" : color };
+    });
     return { slices, total: sr.length, decks: ranked.length };
   }, [sr, games]);
 

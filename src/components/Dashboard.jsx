@@ -69,12 +69,13 @@ export default function Dashboard({ user }) {
 
   // Pie: every deck you face gets its own slice; colour follows the deck where it can
   const field = useMemo(() => {
-    const c = new Map(); for (const g of sr) c.set(g.oppDeck, (c.get(g.oppDeck) || 0) + 1);
+    const c = new Map(), won = new Map();
+    for (const g of sr) { c.set(g.oppDeck, (c.get(g.oppDeck) || 0) + 1); if (g.result === "W") won.set(g.oppDeck, (won.get(g.oppDeck) || 0) + 1); }
     const ranked = [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     const all = new Map(); for (const g of games) all.set(g.oppDeck, (all.get(g.oppDeck) || 0) + 1);
     const overall = [...all.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map((x) => x[0]);
     const slots = sliceSlots(ranked.map(([d]) => { const k = overall.indexOf(d); return k >= 0 ? k : null; }));
-    const slices = ranked.map(([d, n], i) => ({ d, n, color: `var(${SLOTS[slots[i]]})` }));
+    const slices = ranked.map(([d, n], i) => ({ d, n, w: won.get(d) || 0, color: `var(${SLOTS[slots[i]]})` }));
     return { slices, total: sr.length, decks: ranked.length };
   }, [sr, games]);
 
@@ -107,7 +108,7 @@ export default function Dashboard({ user }) {
     field: (
       <section className="card" aria-labelledby="fh">
         <h2 id="fh">What you're facing</h2>
-        <p className="hint -mt-1.5 mb-2.5">Share of the decks you've played against{fRank === RALL ? "" : ` at ${fRank}`}, for the season and rank filters (your deck filter doesn't apply here).</p>
+        <p className="hint -mt-1.5 mb-2.5">Share of the decks you've played against{fRank === RALL ? "" : ` at ${fRank}`}, for the season and rank filters (your deck filter doesn't apply here). Hover or press a slice to see your record against that deck.</p>
         {field.total ? <FieldPie slices={field.slices} total={field.total} /> : <p className="empty">No games for these filters yet.</p>}
         {field.total > 0 && <p className="count">{plural(field.total, "game")} against {plural(field.decks, "deck")}</p>}
       </section>

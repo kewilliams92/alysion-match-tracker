@@ -24,6 +24,7 @@ export default function FieldPie({ slices, total, demo = false }) {
   const [hot, setHot] = useState(null);
   const uid = useId().replace(/:/g, "");
 
+  const hasRec = slices.some((s) => s.w != null);
   const geo = useMemo(() => {
     if (!W || !slices.length) return null;
     const labelW = 142, gap = 24;
@@ -53,7 +54,7 @@ export default function FieldPie({ slices, total, demo = false }) {
       labels = out.map((s) => {
         const right = Math.cos(s.mid) >= 0;
         const lines = s.other ? [s.d] : wrapName(s.d, maxChars);
-        const h = lines.length * 15 + 15;
+        const h = lines.length * 15 + 15 + (hasRec ? 15 : 0);
         return { i: s.i, right, lines, h, y: (R + 14) * Math.sin(s.mid), ax: (R + 3) * Math.cos(s.mid), ay: (R + 3) * Math.sin(s.mid), ex: (R + 14) * Math.cos(s.mid) };
       });
       for (const side of [true, false]) {
@@ -72,12 +73,13 @@ export default function FieldPie({ slices, total, demo = false }) {
     const top = Math.min(-R - pad, ...labels.map((l) => l.y - l.h / 2 - 4));
     const bot = Math.max(R + pad, ...labels.map((l) => l.y + l.h / 2 + 4));
     return { R, rt, compact, slices: out, labels, top, bot, gap };
-  }, [W, slices, total, demo]);
+  }, [W, slices, total, demo, hasRec]);
 
+  const recOf = (s) => `${s.w}–${s.n - s.w} · ${Math.round((s.w / s.n) * 1000) / 10}% won`;
   const pctOf = (n) => Math.round((n / total) * 1000) / 10 + "%";
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]">
       {geo && (
         <svg
           viewBox={`${-W / 2} ${geo.top} ${W} ${geo.bot - geo.top}`}
@@ -115,6 +117,8 @@ export default function FieldPie({ slices, total, demo = false }) {
                 transition={{ type: "spring", stiffness: 220, damping: 22, delay: hot == null ? 0.08 * k : 0, opacity: { duration: 0.2 } }}
                 onPointerEnter={() => setHot(s.i)}
                 onPointerDown={() => setHot(s.i)}
+                onPointerUp={(e) => { if (e.pointerType !== "mouse") setHot(null); }}
+                onPointerCancel={() => setHot(null)}
                 style={{ cursor: "pointer" }}
               >
                 {/* invisible disc keeps the group centred on the pie, so it scales from the middle */}
@@ -152,6 +156,7 @@ export default function FieldPie({ slices, total, demo = false }) {
                 <text x={lx + dir * 6} y={l.y - l.h / 2 + 13} textAnchor={l.right ? "start" : "end"} fontSize="13" fontWeight={on ? 700 : 600} fill="var(--ink)">
                   {l.lines.map((t, j) => <tspan key={j} x={lx + dir * 6} dy={j ? 15 : 0}>{t}</tspan>)}
                   <tspan x={lx + dir * 6} dy="15" fontSize="12" fontWeight="500" fill="var(--mute)">{s.n} game{s.n === 1 ? "" : "s"} · {pctOf(s.n)}</tspan>
+                  {s.w != null && <tspan x={lx + dir * 6} dy="15" fontSize="12" fontWeight="700" fill={s.w / s.n >= 0.5 ? "var(--win)" : "var(--loss)"} opacity={on ? 1 : 0}>{recOf(s)}</tspan>}
                 </text>
               </motion.g>
             );
@@ -161,10 +166,14 @@ export default function FieldPie({ slices, total, demo = false }) {
       {geo?.compact && (
         <ul className={`m-0 mt-3 grid list-none gap-x-4 gap-y-1 p-0 text-sm ${W >= 460 ? "grid-cols-2" : ""}`}>
           {geo.slices.map((s) => (
-            <li key={s.d} className={`grid grid-cols-[30px_1fr_auto] items-center gap-2 rounded-lg px-1.5 py-1 ${hot === s.i ? "bg-bg" : ""}`}
-              onPointerEnter={() => setHot(s.i)} onPointerLeave={() => setHot(null)}>
+            <li key={s.d} className={`grid min-h-[42px] grid-cols-[30px_1fr_auto] items-center gap-2 rounded-lg px-1.5 py-1 ${hot === s.i ? "bg-bg" : ""}`}
+              onPointerEnter={() => setHot(s.i)} onPointerLeave={() => setHot(null)}
+              onPointerDown={() => setHot(s.i)} onPointerUp={(e) => { if (e.pointerType !== "mouse") setHot(null); }} onPointerCancel={() => setHot(null)}>
               <DeckAvatar deck={s.d} color={s.color} other={s.other} size={30} />
-              <span className="truncate" title={s.d}>{s.d}</span>
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate" title={s.d}>{s.d}</span>
+                {s.w != null && hot === s.i && <span className={`block text-xs font-bold ${s.w / s.n >= 0.5 ? "text-win" : "text-loss"}`}>{recOf(s)}</span>}
+              </span>
               <span className="whitespace-nowrap text-mute">{s.n} · {pctOf(s.n)}</span>
             </li>
           ))}

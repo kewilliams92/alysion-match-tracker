@@ -81,7 +81,7 @@ export default function Dashboard({ user }) {
     const recFor = (d) => {
       if (fDeck !== ALL) {
         const g = sr.filter((x) => x.myDeck === fDeck && x.oppDeck === d), w = g.filter((x) => x.result === "W").length;
-        return g.length ? [{ t: `${w}–${g.length - w} · ${pctTxt(w, g.length)} won`, good: w / g.length >= 0.5 }] : [{ t: "No games with this deck", good: null }];
+        return g.length ? [{ t: `${w}–${g.length - w} · ${pctTxt(w, g.length)} won`, good: w / g.length >= 0.5 }] : [{ t: "No games against this deck", full: `No games against this deck using ${fDeck}`, good: null }, { t: `using ${bossName(fDeck)}`, full: "", good: null }];
       }
       const e = bw.get(d);
       if (!e) { const n = c.get(d), w = won.get(d) || 0; return [{ t: `${w}–${n - w} · ${pctTxt(w, n)} won`, good: w / n >= 0.5 }]; }

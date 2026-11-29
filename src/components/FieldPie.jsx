@@ -192,7 +192,7 @@ export default function FieldPie({ slices, total, demo = false }) {
               <DeckAvatar deck={s.d} color={s.color} other={s.other} size={30} />
               <span className="min-w-0 leading-tight">
                 <span className="block truncate" title={s.d}>{s.d}</span>
-                {hot === s.i && (s.rec || []).map((r, j) => <span key={j} className="block text-xs font-bold" style={{ color: recColor(r) }}>{r.full || r.t}</span>)}
+                {hot === s.i && (s.rec || []).filter((r) => r.full !== "").map((r, j) => <span key={j} className="block text-xs font-bold" style={{ color: recColor(r) }}>{r.full || r.t}</span>)}
               </span>
               <span className="whitespace-nowrap text-mute">{s.n} · {pctOf(s.n)}</span>
             </li>

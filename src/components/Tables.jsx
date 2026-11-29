@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { pct, fmtD, matchupRows, bestWorstVs, pairings, myDeckRows, plural, verdict, VERDICT_MIN } from "../lib/stats.js";
+import { pct, fmtD, matchupRows, bestWorstVs, pairings, myDeckRows, plural, verdict, VERDICT_MIN, evenGap, matchupLevel } from "../lib/stats.js";
 import { hay } from "../lib/decks.js";
 
 const TAG = { Favored: "good", Even: "even", Unfavored: "bad" };
@@ -12,6 +12,90 @@ const PairCell = ({ r, label }) => r
   ? <span className="block"><span className="text-xs text-mute">{label} </span><b className="font-semibold">{r.me}</b> <span className="whitespace-nowrap text-xs text-mute">{pct(r.w, r.n)} ({r.w}–{r.n - r.w})</span></span>
   : null;
 
+const LEVEL_COLOR = (k) => (k >= 2 ? "var(--win)" : k <= -2 ? "var(--loss)" : k === 1 ? "#5fc79a" : k === -1 ? "#ef8a96" : "var(--mute)");
+
+/** "Check a matchup": closed until opened; the meter only shows once both decks are picked. */
+function MatchupCheck({ srList, pick, setPick, open, setOpen, boxRef }) {
+  const mine = [...new Set(srList.map((g) => g.myDeck))].sort((a, b) => a.localeCompare(b));
+  const me = mine.includes(pick.me) ? pick.me : "";
+  const opps = me ? [...new Set(srList.filter((g) => g.myDeck === me).map((g) => g.oppDeck))].sort((a, b) => a.localeCompare(b)) : [];
+  const opp = opps.includes(pick.opp) ? pick.opp : "";
+  const g = me && opp ? srList.filter((x) => x.myDeck === me && x.oppDeck === opp) : [];
+  const n = g.length, w = g.filter((x) => x.result === "W").length, l = n - w;
+  const L = n ? matchupLevel(w, n) : null;
+  // turn order: each side needs 3+ games before we call one better, and a gap of 15+ points
+  const side = (o) => { const x = g.filter((y) => y.order === o), xw = x.filter((y) => y.result === "W").length; return { n: x.length, w: xw }; };
+  const g1 = side("1st"), g2 = side("2nd");
+  let orderNote;
+  if (g1.n < 3 || g2.n < 3) orderNote = `Not enough games going ${g1.n < 3 && g2.n < 3 ? "1st or 2nd" : g1.n < 3 ? "1st" : "2nd"} yet to compare turn order (3+ each).`;
+  else {
+    const p1 = g1.w / g1.n, p2 = g2.w / g2.n;
+    orderNote = Math.abs(p1 - p2) < 0.15 ? "Turn order hasn't made much difference so far."
+      : (() => { const [hi, lo] = p1 > p2 ? [g1, g2] : [g2, g1]; return `You've done better going ${p1 > p2 ? "1st" : "2nd"} (${pct(hi.w, hi.n)} vs ${pct(lo.w, lo.n)}).`; })();
+  }
+  const zone = n ? (evenGap(n) / (2 * n)) * 100 : 0; // half-width of the even zone, in win-rate points
+  return (
+    <div ref={boxRef} className="mb-4 overflow-hidden rounded-2xl border border-line">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+        className="flex w-full cursor-pointer items-center justify-between gap-3 border-0 bg-bg px-4 py-3 text-left text-ink">
+        <span className="font-display text-[20px] font-bold">Check a matchup</span>
+        <span className="text-sm text-mute">{open ? "Hide" : "Pick two decks"} <span aria-hidden="true">{open ? "▴" : "▾"}</span></span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }}>
+            <div className="p-4">
+              <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+                <div><label htmlFor="chkMe" className="lbl mt-0">Your deck</label>
+                  <select id="chkMe" className="field" value={me} onChange={(e) => setPick({ me: e.target.value, opp: "" })}>
+                    <option value="">Choose…</option>{mine.map((d) => <option key={d}>{d}</option>)}
+                  </select></div>
+                <span className="pb-3 text-sm text-mute">vs</span>
+                <div><label htmlFor="chkOpp" className="lbl mt-0">Their deck</label>
+                  <select id="chkOpp" className="field" value={opp} disabled={!me} onChange={(e) => setPick({ me, opp: e.target.value })}>
+                    <option value="">{me ? "Choose…" : "Pick your deck first"}</option>{opps.map((d) => <option key={d}>{d}</option>)}
+                  </select></div>
+              </div>
+              {!L && <p className="hint mb-0 mt-3">Pick your deck and the deck you faced to see how the matchup is going. You can also tap a row in the table below.</p>}
+              {L && (
+                <motion.div key={me + opp} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
+                  <div className="mb-2 flex justify-between gap-3 text-[13px] text-mute">
+                    <span>{w}–{l} · {pct(w, n)} in {plural(n, "game")}</span>
+                    <b className="font-display text-[15px]" style={{ color: LEVEL_COLOR(L.k) }}>{L.word[0].toUpperCase() + L.word.slice(1)}</b>
+                  </div>
+                  <div className="relative h-3.5 rounded-full" style={{ background: "linear-gradient(90deg,#ff6b7a,#7a3c56 30%,#3a4675 50%,#2d6e57 70%,#3ad38a)" }}
+                    role="img" aria-label={`Win rate ${pct(w, n)}, ${L.word}`}>
+                    <motion.div className="absolute -inset-y-1 rounded-lg border-2 border-white/55 bg-white/10" title="Even zone: results inside it could still be luck"
+                      animate={{ left: `${Math.max(0, 50 - zone)}%`, width: `${Math.min(100, 2 * zone)}%` }} transition={{ type: "spring", stiffness: 200, damping: 26 }} />
+                    <motion.div className={`absolute top-1/2 h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full ${L.early ? "border-2 border-dashed border-white" : "border-4 border-card bg-white shadow-[0_0_0_2px_#fff]"}`}
+                      initial={{ left: "50%" }} animate={{ left: `${(w / n) * 100}%` }} transition={{ type: "spring", stiffness: 160, damping: 20 }} />
+                  </div>
+                  <div className="mt-2 flex justify-between text-xs text-mute"><span>Unfavored</span><span>Even</span><span>Favored</span></div>
+                  <p className="mb-0 mt-3 text-[15px] leading-snug">
+                    Playing <b className="font-semibold">{me}</b> against <b className="font-semibold">{opp}</b> has been <b className="font-semibold" style={{ color: LEVEL_COLOR(L.k) }}>{L.word}</b> so far.
+                    {L.early && <span className="text-sm text-mute"> Only {plural(n, "game")}: play {VERDICT_MIN - n} more against this deck to really know.</span>}
+                    {L.unsure && <span className="text-sm text-mute"> Keep playing this matchup to really know.</span>}
+                  </p>
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    {[["Going 1st", g1], ["Going 2nd", g2]].map(([lbl, x]) => (
+                      <div key={lbl} className="rounded-xl bg-bg px-3 py-2">
+                        <b className="block font-display text-[22px] leading-tight" style={{ color: x.n ? (x.w / x.n >= 0.5 ? "var(--win)" : "var(--loss)") : "var(--mute)" }}>{x.n ? pct(x.w, x.n) : "–"}</b>
+                        <span className="text-xs text-mute">{lbl} · {x.w}–{x.n - x.w}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mb-0 mt-2 text-sm">{orderNote}</p>
+                  <p className="hint mb-0 mt-2">The white box is the even zone: results inside it could still be luck. It shrinks as you play more games.</p>
+                </motion.div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason, nextSeason }) {
   const rows = matchupRows(list), bw = bestWorstVs(srList);
   // One deck: rate that deck's matchups. All decks: rate each of your decks against each opponent instead,
@@ -22,6 +106,15 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
   const good = pool.filter((r) => verdict(r.w, r.n) === "Favored").sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n).slice(0, 5);
   const bad = pool.filter((r) => verdict(r.w, r.n) === "Unfavored").sort((a, b) => a.w / a.n - b.w / b.n || b.n - a.n).slice(0, 5);
   const [arm, setArm] = useState(false); const t = useRef(null);
+  const [checkOpen, setCheckOpen] = useState(false), checkRef = useRef(null);
+  const [pick, setPick] = useState({ me: "", opp: "" });
+  // tapping a row opens the check for that opponent, with the selected deck (or the deck you've played most against it)
+  const openRow = (opp) => {
+    let me = allDecks ? "" : deck;
+    if (allDecks) { const c = new Map(); for (const g of srList) if (g.oppDeck === opp) c.set(g.myDeck, (c.get(g.myDeck) || 0) + 1); me = [...c.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || ""; }
+    setPick({ me, opp }); setCheckOpen(true);
+    setTimeout(() => checkRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+  };
   const Line = ({ r }) => (
     <p className="my-1 text-sm leading-snug">
       {allDecks ? <><b className="font-semibold">{r.me}</b> <span className="text-mute">vs</span> {r.opp}</> : r.opp}
@@ -42,6 +135,8 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
           {bad.length ? bad.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Unfavored {allDecks ? "pairings" : "matchups"} show here: {VERDICT_MIN}+ games and losing by more than luck alone explains.</p>}
         </div>
       </div>
+      {srList.length > 0 && <MatchupCheck srList={srList} pick={pick} setPick={setPick} open={checkOpen} boxRef={checkRef}
+        setOpen={(o) => { if (o && !pick.me && !allDecks) setPick({ me: deck, opp: "" }); setCheckOpen(o); }} />}
       {rows.length ? (
         <>
           <div className="mini" tabIndex={0} role="region" aria-label="Matchups table, scrolls">
@@ -51,7 +146,7 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
                 {rows.map((r) => {
                   const p = r.w / r.n, v = allDecks ? null : verdict(r.w, r.n), tag = v ? <span className={`tag ${TAG[v]}`}>{v}</span> : null;
                   return (
-                    <tr key={r.d}>
+                    <tr key={r.d} className="cursor-pointer hover:bg-bg" tabIndex={0} title="Check this matchup" onClick={() => openRow(r.d)} onKeyDown={(e) => { if (e.key === "Enter") openRow(r.d); }}>
                       <td className="full font-semibold sm:font-normal">{r.d}{tag}</td>
                       <td className="n" data-l="Games">{r.n}</td>
                       <td className="n" data-l="W–L">{r.w}–{r.n - r.w}</td>

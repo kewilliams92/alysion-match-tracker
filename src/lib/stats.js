@@ -90,3 +90,13 @@ export function verdict(w, n) {
   const diff = w - (n - w), gap = evenGap(n);
   return diff > gap ? "Favored" : diff < -gap ? "Unfavored" : "Even";
 }
+
+// Where a matchup sits on the scale, from -3 (strongly unfavored) to 3 (strongly favored).
+// "Slightly" means it leans one way but the evidence isn't there yet.
+export function matchupLevel(w, n) {
+  const d = w - (n - w), gap = evenGap(n), a = Math.abs(d), sign = d > 0 ? 1 : -1;
+  if (n < VERDICT_MIN) return a <= 1 ? { k: 0, word: "even", early: true } : { k: sign, word: d > 0 ? "slightly favored" : "slightly unfavored", early: true };
+  if (a <= gap) return a > gap / 2 ? { k: sign, word: d > 0 ? "slightly favored" : "slightly unfavored", unsure: true } : { k: 0, word: "even", unsure: true };
+  if (a <= 2 * gap) return { k: 2 * sign, word: d > 0 ? "favored" : "unfavored" };
+  return { k: 3 * sign, word: d > 0 ? "strongly favored" : "strongly unfavored" };
+}

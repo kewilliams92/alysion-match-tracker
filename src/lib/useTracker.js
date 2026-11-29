@@ -112,7 +112,7 @@ function useLiveTracker(user) {
 let demoId = 0;
 function useDemoTracker() {
   // demo.html?seed starts with the sample games and no tour (used for layout previews)
-  const seeded = typeof location !== "undefined" && new URLSearchParams(location.search).has("seed");
+  const seeded = true; // preview: start with the sample games
   const [games, setGames] = useState(() => (seeded ? SAMPLE_GAMES.map((g) => ({ ...g, id: "demo-s" + g.id })) : []));
   const [profile, setProfile] = useState({ ...EMPTY_PROFILE, tourSeen: seeded, lastMyDeck: seeded ? SAMPLE_LOG.myDeck : "" });
   const set = (f) => setProfile((p) => ({ ...p, ...f(p) }));

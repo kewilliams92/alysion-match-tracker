@@ -1,18 +1,33 @@
 @import "tailwindcss";
+@import "./uui/styles/theme.css";
+@plugin "tailwindcss-react-aria-components";
+@plugin "tailwindcss-animate";
+@custom-variant dark (&:where(.dark-mode, .dark-mode *));
+@custom-variant label (& [data-label]);
+@custom-variant focus-input-within (&:has(input:focus));
+@utility scrollbar-hide { &::-webkit-scrollbar { display: none; } scrollbar-width: none; }
+@utility transition-inherit-all { transition-property: inherit; transition-duration: inherit; transition-timing-function: inherit; }
+
+/* Untitled UI brand colour = the tracker's cobalt */
+@theme {
+  --color-brand-25: #f5f8ff; --color-brand-50: #eef2ff; --color-brand-100: #e0e8ff; --color-brand-200: #c7d4fe;
+  --color-brand-300: #a3b8fc; --color-brand-400: #7593f7; --color-brand-500: #4a6cef; --color-brand-600: #2148d6;
+  --color-brand-700: #1a39b0; --color-brand-800: #19318c; --color-brand-900: #1a2d6f; --color-brand-950: #111c45;
+}
 
 /* VOICE: a quick, confident game tool — tap, save, back to the ladder.
    IDEA: a digivice scoreboard: cobalt housing, a lit screen, two big result buttons.
    THE ONE BOLD THING: the "What you're facing" pie, where every slice is the boss Digimon you keep running into.
    TYPE: Agdasima for titles and numbers, Share Tech for text (both self-hosted via Fontsource). */
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#eef2fb, #0a1130);
-  --card: light-dark(#ffffff, #121c42);
-  --ink: light-dark(#0f1733, #eef2ff);
-  --mute: light-dark(#5a6488, #a7b1d6);
-  --line: light-dark(#d7ddef, #26336a);
+  color-scheme: light;
+  --bg: var(--color-bg-secondary);
+  --card: var(--color-bg-primary);
+  --ink: var(--color-text-primary);
+  --mute: var(--color-text-tertiary);
+  --line: var(--color-border-secondary);
   --cobalt: #2148d6;
-  --cob2: light-dark(#2148d6, #5677ff);
+  --cob2: light-dark(#2148d6, #7593f7);
   --accent: #ff6a13;
   --win: light-dark(#0e8a4f, #3ad38a);
   --loss: light-dark(#c8283a, #ff6b7a);
@@ -43,11 +58,13 @@
   --color-lossbg: var(--lossbg);
   --font-display: Agdasima, "Share Tech", system-ui, sans-serif;
   --font-sans: "Share Tech", system-ui, sans-serif;
+  --font-body: "Share Tech", system-ui, sans-serif;
 }
 
 @layer base {
 * { min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
+.dark-mode { color-scheme: dark; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font-sans); overflow-x: clip; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: .01em; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -132,3 +149,16 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
   .stack td.full { grid-column: 1 / -1; }
   .stack td:empty { display: none; }
 }
+
+/* Untitled preview: the older tables sit flat inside the tabs card */
+.legacy .card { background: none; border: 0; box-shadow: none; padding: 16px 0 0; border-radius: 0; }
+.legacy .card > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.legacy .mini { max-height: none; overflow-x: auto; overflow-y: visible; border: 0; padding: 0; border-radius: 0; }
+.legacy .mini thead th { position: static; background: var(--color-bg-secondary); }
+.legacy .tbl th { font-weight: 500; font-size: 12px; height: 40px; }
+.legacy .tbl tbody tr:hover td { background: var(--color-bg-primary_hover); }
+.legacy .btn-ghost:disabled { opacity: .45; cursor: not-allowed; }
+/* deck search boxes styled like Untitled UI inputs */
+.field { background: var(--color-bg-primary); border: 0; box-shadow: inset 0 0 0 1px var(--color-border-primary), 0 1px 2px rgba(10, 13, 18, .05); border-radius: 8px; min-height: 44px; font-size: 16px; }
+.field:focus { outline: none; box-shadow: inset 0 0 0 2px var(--color-border-brand); }
+.lbl { font-weight: 500; color: var(--color-text-secondary); font-size: 14px; }

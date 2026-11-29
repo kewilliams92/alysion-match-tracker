@@ -172,7 +172,7 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
       ) : <p className="empty">{emptyText}</p>}
       </div></div></div>
       <div className="mt-4 border-t border-line pt-3.5">
-        <button type="button" className={`btn-ghost ${arm ? "border-accent! text-accent!" : ""}`}
+        <button type="button" className={`btn-ghost ${arm ? "border-brand! text-brand!" : ""}`}
           onClick={() => {
             if (!arm) { setArm(true); clearTimeout(t.current); t.current = setTimeout(() => setArm(false), 4000); return; }
             setArm(false); onNewSeason();
@@ -230,15 +230,21 @@ function DelButton({ onDelete }) {
   );
 }
 
+const PER = 15;
 export function History({ list, onEdit, onDelete, children }) {
   const [q, setQ] = useState("");
+  const [pg, setPg] = useState(0);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const hl = words.length ? list.filter((g) => words.every((x) => (hay(g.myDeck) + " " + hay(g.oppDeck)).includes(x))) : list;
+  // pages of 15 instead of one long list
+  const pages = Math.max(1, Math.ceil(hl.length / PER)), p = Math.min(pg, pages - 1);
+  const shown = hl.slice(p * PER, p * PER + PER);
+  const turn = (d) => { setPg(Math.max(0, Math.min(pages - 1, p + d))); document.getElementById("hh")?.closest("section")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
   return (
     <section className="card @container" aria-labelledby="hh" data-tour="history">
       <h2 id="hh">Recent games</h2>
       <label htmlFor="hq" className="sr-only">Search games</label>
-      <input id="hq" type="search" className="field mb-3" placeholder="Search by either deck, e.g. nidhogg" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input id="hq" type="search" className="field mb-3" placeholder="Search by either deck, e.g. nidhogg" autoComplete="off" value={q} onChange={(e) => { setQ(e.target.value); setPg(0); }} />
       {hl.length ? (
         <>
           <div className="mini" tabIndex={0} role="region" aria-label="Recent games, scrolls">
@@ -246,7 +252,7 @@ export function History({ list, onEdit, onDelete, children }) {
               <thead><tr><th>Date</th><th>Result</th><th>Your deck</th><th>Opponent</th><th className="hidden @[660px]:table-cell">Rank</th><th></th></tr></thead>
               <tbody>
                 <AnimatePresence initial={false}>
-                  {hl.slice(0, 200).map((g) => (
+                  {shown.map((g) => (
                     <motion.tr key={g.id} layout="position" initial={{ opacity: 0, backgroundColor: "rgba(58,211,138,0.25)" }} animate={{ opacity: 1, backgroundColor: "rgba(0,0,0,0)" }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
                       <td className="nw" data-l="Date">{fmtD(g.t)}</td>
                       <td className="nw" data-l="Result"><b className={g.result === "W" ? "text-win" : "text-loss"}>{g.result === "W" ? "Win" : "Loss"}</b><br /><span className="text-xs text-mute">went {g.order}</span></td>
@@ -265,7 +271,16 @@ export function History({ list, onEdit, onDelete, children }) {
               </tbody>
             </table>
           </div>
-          <p className="count">{hl.length > 200 ? `Showing the newest 200 of ${hl.length} games` : plural(hl.length, "game")}</p>
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <p className="count m-0">{hl.length > PER ? `${p * PER + 1}–${p * PER + shown.length} of ${hl.length} games` : plural(hl.length, "game")}</p>
+            {pages > 1 && (
+              <div className="flex items-center gap-2">
+                <span className="hidden text-sm text-mute sm:inline">Page {p + 1} of {pages}</span>
+                <button type="button" className="btn-ghost min-h-9! py-1.5!" disabled={p === 0} onClick={() => turn(-1)}>Previous</button>
+                <button type="button" className="btn-ghost min-h-9! py-1.5!" disabled={p >= pages - 1} onClick={() => turn(1)}>Next</button>
+              </div>
+            )}
+          </div>
         </>
       ) : <p className="empty">{list.length ? "No games match that search." : "Your games will be listed here, newest first."}</p>}
       {children}

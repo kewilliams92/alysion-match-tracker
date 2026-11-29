@@ -33,7 +33,7 @@ const RESULT = {
   L: { cls: "from-[#e8475a] to-[#b81f31]", word: "Lost", confirm: "Confirm loss?", ink: "text-[#b81f31]" },
 };
 
-export default function LogCard({ profile, other, onLog, notify, status, preview, lock }) {
+export default function LogCard({ profile, other, onLog, notify, status, preview, lock, compact }) {
   const [myDeck, setMyDeck] = useState(profile.lastMyDeck || "");
   const [opp, setOpp] = useState("");
   const [rank, setRank] = useState(profile.lastRank || "");
@@ -72,9 +72,9 @@ export default function LogCard({ profile, other, onLog, notify, status, preview
   return (
     <section className="card log-card relative overflow-hidden" aria-labelledby="logh" data-tour="log">
       {/* the one card that does something: cobalt header band, accent edge and a soft glow set it apart */}
-      <div className="housing -mx-5 -mt-5 mb-1 px-5 pb-4 pt-5">
-        <h2 id="logh" className="text-[32px] text-white">Log a game</h2>
-        <p className="m-0 mt-1 text-[13px] text-[#dbe3ff]">Save each game right after it ends.</p>
+      <div className={compact ? "housing -mx-4 -mt-4 mb-1 px-4 pb-3 pt-3.5" : "housing -mx-5 -mt-5 mb-1 px-5 pb-4 pt-5"}>
+        <h2 id="logh" className={`${compact ? "text-[26px]" : "text-[32px]"} text-white`}>Log a game</h2>
+        <p className="log-sub m-0 mt-1 text-[13px] text-[#dbe3ff]">Save each game right after it ends.</p>
       </div>
       {status === "loading" && <p className="mb-3 rounded-xl bg-bg px-3 py-2.5 text-sm">Loading your games…</p>}
       {lock && (
@@ -84,7 +84,7 @@ export default function LogCard({ profile, other, onLog, notify, status, preview
       )}
       {status === "error" && <p className="mb-3 rounded-xl bg-lossbg px-3 py-2.5 text-sm">Couldn't load your games right now. Refresh to try again.</p>}
       <DeckCombo id="myDeckQ" label="Your deck" value={preview ? preview.myDeck : myDeck} onChange={(d) => setMyDeck(d)} other={other} placeholder="Type to search, e.g. ragna" />
-      <label htmlFor="rank" className="lbl">Your rank <span className="font-normal">(the highest number is the last step before you promote)</span></label>
+      <label htmlFor="rank" className="lbl">Your rank {compact ? <span className="font-normal">(III or V is the last step)</span> : <span className="font-normal">(the highest number is the last step before you promote)</span>}</label>
       <select id="rank" className="field" value={preview ? preview.rank : rank} onChange={(e) => setRank(e.target.value)}>
         <option value="">Choose your rank…</option>
         <RankOptions extra={rank} />
@@ -92,7 +92,7 @@ export default function LogCard({ profile, other, onLog, notify, status, preview
       <DeckCombo id="oppDeckQ" label="Opponent's deck" value={preview ? preview.oppDeck : opp} onChange={(d) => setOpp(d)} other={other} placeholder="Type to search, e.g. war" />
       <span className="lbl" id="orderLbl">Turn order</span>
       <Seg value={preview ? preview.order : order} onChange={setOrder} label="Turn order" layoutId="orderPill" options={[["1st", "Went 1st"], ["2nd", "Went 2nd"]]} />
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <div className={`${compact ? "mt-4" : "mt-5"} grid grid-cols-2 gap-3`}>
         {["W", "L"].map((r) => {
           const c = RESULT[r], on = armed === r;
           return (
@@ -103,7 +103,7 @@ export default function LogCard({ profile, other, onLog, notify, status, preview
               whileTap={{ scale: 0.96 }}
               animate={on ? { scale: 0.98, boxShadow: "inset 0 4px 14px rgba(0,0,0,.45), 0 0 0 3px var(--card), 0 0 0 6px var(--accent)" } : { scale: 1, boxShadow: "inset 0 0 0 rgba(0,0,0,0), 0 0 0 0 var(--card), 0 0 0 0 var(--accent)" }}
               transition={{ type: "spring", stiffness: 420, damping: 26 }}
-              className={`relative min-h-[84px] cursor-pointer overflow-hidden rounded-2xl border-0 bg-linear-to-b ${c.cls} font-display text-[26px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50`}
+              className={`relative ${compact ? "min-h-[68px]" : "min-h-[84px]"} cursor-pointer overflow-hidden rounded-2xl border-0 bg-linear-to-b ${c.cls} font-display text-[26px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50`}
             >
               <motion.span animate={{ opacity: on ? 0.3 : 1 }}>{c.word}</motion.span>
               <AnimatePresence>
@@ -125,7 +125,7 @@ export default function LogCard({ profile, other, onLog, notify, status, preview
           );
         })}
       </div>
-      <p className="hint mt-2.5">Tap Won or Lost, then tap Confirm to save. You can undo it for a few seconds.</p>
+      <p className={`log-hint hint ${compact ? "mb-0 mt-2" : "mt-2.5"}`}>Tap Won or Lost, then tap Confirm to save. You can undo it for a few seconds.</p>
     </section>
   );
 }

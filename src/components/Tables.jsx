@@ -127,7 +127,9 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
     <section className="card" aria-labelledby="mh" data-tour="matchups">
       <h2 id="mh">Matchups{allDecks ? "" : <span className="text-mute">: {deck}</span>}</h2>
       {allDecks && <p className="hint -mt-1.5 mb-3">All your decks. Each line pairs one of your decks with an opponent, so you can see which deck to bring.</p>}
-      <div className="mb-4 grid gap-3 sm:grid-cols-2">
+      {/* very wide panels (big dashboards): summaries and the check sit left of the table */}
+      <div className="@container"><div className="@min-[1150px]:grid @min-[1150px]:grid-cols-[minmax(0,380px)_minmax(0,1fr)] @min-[1150px]:items-start @min-[1150px]:gap-5"><div className="@min-[1150px]:sticky @min-[1150px]:top-0">
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 @min-[1150px]:grid-cols-1">
         <div className="rounded-2xl bg-bg p-3">
           <h3 className="mb-1.5 text-base">{allDecks ? "Your favored pairings" : "Favored against"}</h3>
           {good.length ? good.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Favored {allDecks ? "pairings" : "matchups"} show here: {VERDICT_MIN}+ games and winning by more than luck alone explains.</p>}
@@ -139,6 +141,7 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
       </div>
       {srList.length > 0 && <MatchupCheck srList={srList} pick={pick} setPick={setPick} open={checkOpen} boxRef={checkRef}
         setOpen={(o) => { if (o && !pick.me && !allDecks) setPick({ me: deck, opp: "" }); setCheckOpen(o); }} />}
+      </div><div>
       {rows.length ? (
         <>
           <div className="mini" tabIndex={0} role="region" aria-label="Matchups table, scrolls">
@@ -167,6 +170,7 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
           <p className="count">{plural(rows.length, "opponent deck")}</p>
         </>
       ) : <p className="empty">{emptyText}</p>}
+      </div></div></div>
       <div className="mt-4 border-t border-line pt-3.5">
         <button type="button" className={`btn-ghost ${arm ? "border-accent! text-accent!" : ""}`}
           onClick={() => {

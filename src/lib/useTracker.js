@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EMPTY_PROFILE, loadProfile, loadGames, saveProfileRow, insertGames, updateGame, deleteGame, markTourSeen, loadLock, LimitError } from "./api.js";
 import { KNOWN } from "./decks.js";
+import { SAMPLE_GAMES, SAMPLE_LOG } from "./sampleGames.js";
 
 const withCustom = (p, names) => {
   const s = new Set(p.customDecks);
@@ -110,8 +111,10 @@ function useLiveTracker(user) {
 // Demo page: everything lives in memory, starts empty, and the tour runs as for a new player.
 let demoId = 0;
 function useDemoTracker() {
-  const [games, setGames] = useState([]);
-  const [profile, setProfile] = useState({ ...EMPTY_PROFILE, tourSeen: false });
+  // demo.html?seed starts with the sample games and no tour (used for layout previews)
+  const seeded = typeof location !== "undefined" && new URLSearchParams(location.search).has("seed");
+  const [games, setGames] = useState(() => (seeded ? SAMPLE_GAMES.map((g) => ({ ...g, id: "demo-s" + g.id })) : []));
+  const [profile, setProfile] = useState({ ...EMPTY_PROFILE, tourSeen: seeded, lastMyDeck: seeded ? SAMPLE_LOG.myDeck : "" });
   const set = (f) => setProfile((p) => ({ ...p, ...f(p) }));
   const log = useCallback(async (g) => {
     const saved = { ...g, id: "demo-" + ++demoId };

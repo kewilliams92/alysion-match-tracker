@@ -19,7 +19,7 @@ function wrapName(name, maxChars) {
 
 /** Pie of the decks you face. Each slice shows that deck's boss, ringed in the slice colour.
  *  slices: [{ d, n, color, other? }] */
-export default function FieldPie({ slices, total, demo = false, autoPin = null }) {
+export default function FieldPie({ slices, total, demo = false, autoPin = null, side = false, maxR = 110 }) {
   const [ref, W] = useWidth();
   // hover: pointer over a slice (or a finger holding it); pin: a slice clicked with a mouse stays highlighted
   const [hover, setHover] = useState(null);
@@ -48,8 +48,12 @@ export default function FieldPie({ slices, total, demo = false, autoPin = null }
     const labelW = 142, gap = 24;
     let R = Math.min(demo ? 150 : 140, (W - 2 * (labelW + gap + 8)) / 2);
     // Too many decks (or too narrow) for side labels: bigger pie, list of decks underneath
-    const compact = R < 84 || slices.length > 8;
-    if (compact) R = Math.min(W / 2 - 10, slices.length > 8 ? 160 : 132);
+    // (dashboard: the list sits beside the pie instead)
+    const pad0 = 14;
+    const compact = side || R < 84 || slices.length > 8;
+    // beside-the-pie list needs about 240px for a deck name and its share; shrink the pie before the names
+    if (side) R = Math.max(66, Math.min(maxR, W * 0.26 - 10, (W - 16 - 240) / 2 - pad0));
+    else if (compact) R = Math.min(W / 2 - 10, slices.length > 8 ? 160 : 132);
     const pad = 14, rt = 7;
     let a = -Math.PI / 2;
     const out = slices.map((s, i) => {
@@ -90,19 +94,19 @@ export default function FieldPie({ slices, total, demo = false, autoPin = null }
     }
     const top = Math.min(-R - pad, ...labels.map((l) => l.y - l.h / 2 - 4));
     const bot = Math.max(R + pad, ...labels.map((l) => l.y + l.h / 2 + 4));
-    return { R, rt, compact, slices: out, labels, top, bot, gap };
-  }, [W, slices, total, demo, recLines]);
+    return { R, rt, compact, slices: out, labels, top, bot, gap, pw: side ? 2 * (R + pad) : W };
+  }, [W, slices, total, demo, recLines, side, maxR]);
 
   const recColor = (r) => (r.good == null ? "var(--mute)" : r.good ? "var(--win)" : "var(--loss)");
   const clipTxt = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
   const pctOf = (n) => Math.round((n / total) * 1000) / 10 + "%";
 
   return (
-    <div ref={ref} className="relative select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]">
+    <div ref={ref} className={`relative select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] ${side ? "flex items-center gap-4" : ""}`}>
       {geo && (
         <svg
-          viewBox={`${-W / 2} ${geo.top} ${W} ${geo.bot - geo.top}`}
-          width="100%" height={geo.bot - geo.top}
+          viewBox={`${-geo.pw / 2} ${geo.top} ${geo.pw} ${geo.bot - geo.top}`}
+          width={side ? geo.pw : "100%"} height={geo.bot - geo.top}
           role="img" aria-label="Pie chart of opponent decks faced. The list next to it has the same numbers."
           className="block overflow-visible"
           onPointerLeave={() => setHover(null)}
@@ -187,17 +191,18 @@ export default function FieldPie({ slices, total, demo = false, autoPin = null }
         </svg>
       )}
       {geo?.compact && (
-        <ul className={`m-0 mt-3 grid list-none gap-x-4 gap-y-1 p-0 text-sm ${W >= 460 ? "grid-cols-2" : ""}`}>
+        <ul className={side ? "m-0 flex flex-1 list-none flex-col gap-y-0.5 overflow-y-auto p-0 text-sm [scrollbar-width:thin] [&>li:first-child]:mt-auto [&>li:last-child]:mb-auto" : `m-0 mt-3 grid list-none gap-x-4 gap-y-1 p-0 text-sm ${W >= 460 ? "grid-cols-2" : ""}`}
+          style={side ? { maxHeight: geo.bot - geo.top } : undefined}>
           {geo.slices.map((s) => (
-            <li key={s.d} className={`grid min-h-[42px] grid-cols-[30px_1fr_auto] items-center gap-2 rounded-lg px-1.5 py-1 ${hot === s.i ? "bg-bg" : ""}`}
+            <li key={s.d} className={`grid ${side ? "min-h-[31px] shrink-0 grid-cols-[26px_1fr_auto] py-0.5!" : "min-h-[42px] grid-cols-[30px_1fr_auto]"} items-center gap-2 rounded-lg px-1.5 py-1 ${hot === s.i ? "bg-bg" : ""}`}
               data-slice onPointerEnter={() => setHover(s.i)} onPointerLeave={() => setHover(null)}
               onPointerDown={press(s.i)} onPointerUp={release} onPointerCancel={() => setHover(null)}>
-              <DeckAvatar deck={s.d} color={s.color} other={s.other} size={30} />
+              <DeckAvatar deck={s.d} color={s.color} other={s.other} size={side ? 26 : 30} />
               <span className="min-w-0 leading-tight">
                 <span className="block truncate" title={s.d}>{s.d}</span>
-                {hot === s.i && (s.rec || []).filter((r) => r.full !== "").map((r, j) => <span key={j} className="block text-xs font-bold" style={{ color: recColor(r) }}>{r.full || r.t}</span>)}
+                {hot === s.i && (s.rec || []).filter((r) => r.full !== "").map((r, j) => <span key={j} className={`block text-xs font-bold ${side ? "truncate" : ""}`} title={side ? r.full || r.t : undefined} style={{ color: recColor(r) }}>{side ? r.t : r.full || r.t}</span>)}
               </span>
-              <span className="whitespace-nowrap text-mute">{s.n} · {pctOf(s.n)}</span>
+              <span className="whitespace-nowrap text-mute">{side && W < 420 ? pctOf(s.n) : `${s.n} · ${pctOf(s.n)}`}</span>
             </li>
           ))}
         </ul>

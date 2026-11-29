@@ -3,14 +3,14 @@ import { motion } from "motion/react";
 import { useWidth } from "../lib/hooks.js";
 import { fmtD, pct } from "../lib/stats.js";
 
-export default function TrendChart({ list }) {
+export default function TrendChart({ list, height }) {
   const [ref, w] = useWidth();
   const [hov, setHov] = useState(null);
   const g = list.slice().reverse();
   if (g.length < 2) return <div ref={ref}><p className="empty">Log 2 or more games to see your win rate over time.</p></div>;
   let wins = 0;
   const pts = g.map((x, i) => { if (x.result === "W") wins++; return wins / (i + 1); });
-  const W = Math.max(280, w || 600), H = W > 520 ? 240 : 200, L = 40, R = 14, T = 14, B = 26, iw = W - L - R, ih = H - T - B;
+  const W = Math.max(280, w || 600), H = height || (W > 520 ? 240 : 200), L = 40, R = 14, T = 14, B = 26, iw = W - L - R, ih = H - T - B;
   const X = (i) => L + (i * iw) / (g.length - 1), Y = (p) => T + (1 - p) * ih;
   const path = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p).toFixed(1)).join("");
   const area = path + `L${X(g.length - 1).toFixed(1)} ${T + ih}L${L} ${T + ih}Z`;

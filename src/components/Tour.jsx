@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 export const TOUR_STEPS = [
   { id: "welcome", title: "Welcome to the tracker", body: "Log every ladder game in two taps, and the tracker shows which matchups you win, which ones you lose, and what the field at your rank is playing. This quick tour uses sample games, so take a look around.", center: true },
   { id: "log", target: "log", title: "Log a game", body: "This is where you'll spend most of your time. Pick your deck (short names like “zeph” or “herc” work), your rank, their deck and who went first. Then tap Won or Lost, and tap again to confirm. You can undo for a few seconds, and their deck clears for your next game." },
-  { id: "overview", target: "overview", title: "Your numbers at a glance", body: "Your win rate, record, and how you do going 1st or 2nd, plus your last 10 games and current streak. Use the filters to look at one deck, one rank or one season." },
+  { id: "overview", target: "overview", title: "Your numbers at a glance", body: "Your win rate, record, and how you do going 1st or 2nd. Use the filters to look at one deck, one rank or one season." },
   { id: "share", target: "share", title: "Download winrate", body: "Make an image of your results to post on Discord or social media. Pick one deck to show off its record, or a whole season.", pad: 8 },
   { id: "matchups", target: "matchups", view: "matchups", title: "Matchups", body: "Your record against every deck. After 10 games a matchup is marked Favored, Even or Unfavored. Open “Check a matchup” (or tap a row) to see where it sits on the scale and whether going 1st or 2nd is better." },
   { id: "field", target: "field", view: "trends", title: "What you're facing", body: "The decks you run into at your rank, each with its signature Digimon. Hover or press a slice to see how you do against it." },
@@ -36,7 +36,7 @@ export default function Tour({ step, setStep, onEnd, mobile, setView }) {
 
   // switch tabs on phones, bring the box into view, then measure
   useEffect(() => {
-    if (mobile && s.view) setView(s.view);
+    if (setView && s.view) setView(s.view);
     const t1 = setTimeout(() => {
       const el = s.target && document.querySelector(`[data-tour="${s.target}"]`);
       if (el) {
@@ -44,7 +44,7 @@ export default function Tour({ step, setStep, onEnd, mobile, setView }) {
         const y = window.scrollY + r.top - (r.height < room ? Math.max(24, (room - r.height) / 2) : 24);
         window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
       } else if (s.center) window.scrollTo({ top: 0, behavior: "smooth" });
-    }, mobile && s.view ? 320 : 40);
+    }, setView && s.view ? 320 : 40);
     const t2 = setTimeout(measure, 650);
     const t3 = mobile ? setTimeout(() => { const el = s.target && document.querySelector(`[data-tour="${s.target}"]`); if (el) { const r = el.getBoundingClientRect(); window.scrollTo({ top: Math.max(0, window.scrollY + r.top - 16), behavior: "smooth" }); } }, 700) : null;
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };

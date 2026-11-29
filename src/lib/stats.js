@@ -80,3 +80,11 @@ export function streak(list) {
   let k = 0; while (k < list.length && list[k].result === list[0].result) k++;
   return { k, result: list[0].result };
 }
+
+// Matchup verdict: needs 10+ games. Within 2 games of even (e.g. 6–4, 5–5, 4–6) is Even.
+export const VERDICT_MIN = 10, EVEN_MARGIN = 2;
+export function verdict(w, n) {
+  if (n < VERDICT_MIN) return null;
+  const diff = w - (n - w);
+  return diff > EVEN_MARGIN ? "Favored" : diff < -EVEN_MARGIN ? "Unfavored" : "Even";
+}

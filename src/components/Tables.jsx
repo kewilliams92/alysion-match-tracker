@@ -1,9 +1,9 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { pct, fmtD, matchupRows, bestWorstVs, pairings, myDeckRows, plural } from "../lib/stats.js";
+import { pct, fmtD, matchupRows, bestWorstVs, pairings, myDeckRows, plural, verdict, VERDICT_MIN } from "../lib/stats.js";
 import { hay } from "../lib/decks.js";
 
-const MIN = 3;
+const TAG = { Favored: "good", Even: "even", Unfavored: "bad" };
 const DeckCell = ({ o }) => o
   ? <span><b className="font-semibold">{o.d ?? o.me}</b><br /><span className="whitespace-nowrap text-xs text-mute">{pct(o.w, o.n)} in {o.n}</span></span>
   : <span className="text-xs text-mute">–</span>;
@@ -17,10 +17,10 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
   // One deck: rate that deck's matchups. All decks: rate each of your decks against each opponent instead,
   // because a combined record mixes decks that do very differently.
   const pool = allDecks
-    ? pairings(srList).filter((r) => r.n >= MIN).map((r) => ({ ...r, key: r.me + "|" + r.opp }))
-    : rows.filter((r) => r.n >= MIN).map((r) => ({ ...r, opp: r.d, key: r.d }));
-  const good = pool.filter((r) => r.w / r.n >= 0.6).sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n).slice(0, 5);
-  const bad = pool.filter((r) => r.w / r.n <= 0.4).sort((a, b) => a.w / a.n - b.w / b.n || b.n - a.n).slice(0, 5);
+    ? pairings(srList).map((r) => ({ ...r, key: r.me + "|" + r.opp }))
+    : rows.map((r) => ({ ...r, opp: r.d, key: r.d }));
+  const good = pool.filter((r) => verdict(r.w, r.n) === "Favored").sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n).slice(0, 5);
+  const bad = pool.filter((r) => verdict(r.w, r.n) === "Unfavored").sort((a, b) => a.w / a.n - b.w / b.n || b.n - a.n).slice(0, 5);
   const [arm, setArm] = useState(false); const t = useRef(null);
   const Line = ({ r }) => (
     <p className="my-1 text-sm leading-snug">
@@ -34,12 +34,12 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
       {allDecks && <p className="hint -mt-1.5 mb-3">All your decks. Each line pairs one of your decks with an opponent, so you can see which deck to bring.</p>}
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-bg p-3">
-          <h3 className="mb-1.5 text-base">{allDecks ? "Your best pairings" : "Doing well against"}</h3>
-          {good.length ? good.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">{allDecks ? "Pairings" : "Matchups"} at 60%+ over {MIN}+ games show here.</p>}
+          <h3 className="mb-1.5 text-base">{allDecks ? "Your favored pairings" : "Favored against"}</h3>
+          {good.length ? good.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Favored {allDecks ? "pairings" : "matchups"} show here: {VERDICT_MIN}+ games and winning by 3 or more.</p>}
         </div>
         <div className="rounded-2xl bg-bg p-3">
-          <h3 className="mb-1.5 text-base">{allDecks ? "Your worst pairings" : "Struggling against"}</h3>
-          {bad.length ? bad.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">{allDecks ? "Pairings" : "Matchups"} at 40% or less over {MIN}+ games show here.</p>}
+          <h3 className="mb-1.5 text-base">{allDecks ? "Your unfavored pairings" : "Unfavored against"}</h3>
+          {bad.length ? bad.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Unfavored {allDecks ? "pairings" : "matchups"} show here: {VERDICT_MIN}+ games and losing by 3 or more.</p>}
         </div>
       </div>
       {rows.length ? (
@@ -49,7 +49,7 @@ export function Matchups({ list, srList, allDecks, deck, emptyText, onNewSeason,
               <thead><tr><th>Opponent deck</th><th className="n">Games</th><th className="n">W–L</th><th className="n">Win %</th><th className="n">1st / 2nd</th><th>{allDecks ? "Your best and worst deck" : ""}</th></tr></thead>
               <tbody>
                 {rows.map((r) => {
-                  const p = r.w / r.n, tag = !allDecks && r.n >= MIN ? (p >= 0.6 ? <span className="tag good">Favored</span> : p <= 0.4 ? <span className="tag bad">Tough</span> : null) : null;
+                  const p = r.w / r.n, v = allDecks ? null : verdict(r.w, r.n), tag = v ? <span className={`tag ${TAG[v]}`}>{v}</span> : null;
                   return (
                     <tr key={r.d}>
                       <td className="full font-semibold sm:font-normal">{r.d}{tag}</td>

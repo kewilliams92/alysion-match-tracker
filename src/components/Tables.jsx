@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { pct, fmtD, matchupRows, myDeckRows, plural, verdict, VERDICT_MIN, evenGap, matchupLevel } from "../lib/stats.js";
+import { pct, fmtD, matchupRows, myDeckRows, plural, verdict, VERDICT_MIN, evenGap, matchupLevel, VERDICT_LABEL, vsUsual, matchupTrend } from "../lib/stats.js";
 import { hay } from "../lib/decks.js";
 
 const TAG = { Favored: "good", Even: "even", Unfavored: "bad" };
@@ -28,6 +28,13 @@ function MatchupCheck({ srList, me, pick, setPick, open, setOpen, boxRef }) {
       : (() => { const [hi, lo] = p1 > p2 ? [g1, g2] : [g2, g1]; return `You've done better going ${p1 > p2 ? "1st" : "2nd"} (${pct(hi.w, hi.n)} vs ${pct(lo.w, lo.n)}).`; })();
   }
   const zone = n ? (evenGap(n) / (2 * n)) * 100 : 0; // half-width of the even zone, in win-rate points
+  const U = me && opp ? vsUsual(srList, me, opp) : null;
+  const T = me && opp ? matchupTrend(srList, me, opp) : null;
+  const usualNote = !U ? null : Math.abs(U.diff) < 8
+    ? <>That's close to how you usually do with {me} ({Math.round(U.usual)}%), so this matchup isn't the main thing holding you back.</>
+    : U.diff < 0
+      ? <>That's <b className="font-semibold text-loss">{-U.diff} points below</b> how you usually do with {me} ({Math.round(U.usual)}% against other decks), so this matchup is worth practising.</>
+      : <>That's <b className="font-semibold text-win">{U.diff} points above</b> how you usually do with {me} ({Math.round(U.usual)}% against other decks).</>;
   return (
     <div ref={boxRef} className="mb-4 overflow-hidden rounded-2xl border border-line">
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
@@ -68,17 +75,33 @@ function MatchupCheck({ srList, me, pick, setPick, open, setOpen, boxRef }) {
                     <b className="font-display text-[15px]" style={{ color: LEVEL_COLOR(L.k) }}>{L.word[0].toUpperCase() + L.word.slice(1)}</b>
                   </div>
                   <div className="relative h-3.5 rounded-full" style={{ background: "linear-gradient(90deg,#ff6b7a,#7a3c56 30%,#3a4675 50%,#2d6e57 70%,#3ad38a)" }}
-                    role="img" aria-label={`Win rate ${pct(w, n)}, ${L.word}`}>
+                    role="img" aria-label={`Win rate ${pct(w, n)}, ${L.word}${U ? `; your usual with this deck is ${Math.round(U.usual)}%` : ""}`}>
+                    {U && (
+                      <div className="absolute -inset-y-2.5 w-0.5 -translate-x-1/2 rounded bg-ink/80" style={{ left: `${U.usual}%` }} aria-hidden="true">
+                        <span className="absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold text-ink">Your usual</span>
+                      </div>
+                    )}
                     <motion.div className="absolute -inset-y-1 rounded-lg border-2 border-white/55 bg-white/10" title="Even zone: results inside it could still be luck"
                       animate={{ left: `${Math.max(0, 50 - zone)}%`, width: `${Math.min(100, 2 * zone)}%` }} transition={{ type: "spring", stiffness: 200, damping: 26 }} />
                     <motion.div className={`absolute top-1/2 h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-card bg-white shadow-[0_0_0_2px_#fff]`}
                       initial={{ left: "50%" }} animate={{ left: `${(w / n) * 100}%` }} transition={{ type: "spring", stiffness: 160, damping: 20 }} />
                   </div>
-                  <div className="mt-2 flex justify-between text-xs text-mute"><span>Unfavored</span><span>Even</span><span>Favored</span></div>
+                  <div className="mt-2 flex justify-between text-xs text-mute"><span>Losing</span><span>Even</span><span>Winning</span></div>
                   <p className="mb-0 mt-3 text-[15px] leading-snug">
-                    Playing <b className="font-semibold">{me}</b> against <b className="font-semibold">{opp}</b> has been <b className="font-semibold" style={{ color: LEVEL_COLOR(L.k) }}>{L.word}</b> so far.
+                    With <b className="font-semibold">{me}</b> against <b className="font-semibold">{opp}</b>, you've been <b className="font-semibold" style={{ color: LEVEL_COLOR(L.k) }}>{L.word}</b> so far.
                     {L.unsure && <span className="text-sm text-mute"> Keep playing this matchup to really know.</span>}
                   </p>
+                  {usualNote && <p className="mb-0 mt-2 text-[15px] leading-snug">{usualNote}</p>}
+                  {T && (
+                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-bg px-3 py-2.5 text-sm">
+                      <span className="text-mute">Earlier {T.early.n}: <b className="font-num text-ink">{T.early.w}–{T.early.n - T.early.w}</b></span>
+                      <span aria-hidden="true" className="text-mute">→</span>
+                      <span className="text-mute">Last {T.late.n}: <b className="font-num text-ink">{T.late.w}–{T.late.n - T.late.w}</b></span>
+                      <b className={`ml-auto ${T.dir === "up" ? "text-win" : T.dir === "down" ? "text-loss" : "text-mute"}`}>
+                        {T.dir === "up" ? "↑ Getting better at it" : T.dir === "down" ? "↓ Slipping lately" : "About the same"}
+                      </b>
+                    </div>
+                  )}
                     </>
                   )}
                   <div className="mt-4 grid grid-cols-2 gap-2">
@@ -90,7 +113,7 @@ function MatchupCheck({ srList, me, pick, setPick, open, setOpen, boxRef }) {
                     ))}
                   </div>
                   <p className="mb-0 mt-2 text-sm">{orderNote}</p>
-                  {n >= VERDICT_MIN && <p className="hint mb-0 mt-2">The white box is the even zone: results inside it could still be luck. It shrinks as you play more games.</p>}
+                  {n >= VERDICT_MIN && <p className="hint mb-0 mt-2">This is your record, not a verdict on the matchup: it reflects how these games went for you, including how you played them. The white box is the even zone, where results could still be luck.</p>}
                 </motion.div>
               )}
             </div>
@@ -143,12 +166,12 @@ export function Matchups({ srList, allDecks, deck, emptyText, onNewSeason, nextS
       <div className="@container"><div className="@min-[1150px]:grid @min-[1150px]:grid-cols-[minmax(0,380px)_minmax(0,1fr)] @min-[1150px]:items-start @min-[1150px]:gap-5"><div className="@min-[1150px]:sticky @min-[1150px]:top-0">
       <div className="mb-4 grid gap-3 sm:grid-cols-2 @min-[1150px]:grid-cols-1">
         <div className="rounded-2xl bg-bg p-3">
-          <h3 className="mb-1.5 text-base">Favored against</h3>
-          {good.length ? good.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Favored matchups show here: {VERDICT_MIN}+ games and winning by more than luck alone explains.</p>}
+          <h3 className="mb-1.5 text-base">You're winning against</h3>
+          {good.length ? good.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Shows here after {VERDICT_MIN}+ games, when you're winning by more than luck alone explains.</p>}
         </div>
         <div className="rounded-2xl bg-bg p-3">
-          <h3 className="mb-1.5 text-base">Unfavored against</h3>
-          {bad.length ? bad.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Unfavored matchups show here: {VERDICT_MIN}+ games and losing by more than luck alone explains.</p>}
+          <h3 className="mb-1.5 text-base">You're losing against</h3>
+          {bad.length ? bad.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Shows here after {VERDICT_MIN}+ games, when you're losing by more than luck alone explains.</p>}
         </div>
       </div>
       {me && <MatchupCheck srList={srList} me={me} pick={pick} setPick={setPick} open={checkOpen} boxRef={checkRef} setOpen={setCheckOpen} />}
@@ -157,16 +180,18 @@ export function Matchups({ srList, allDecks, deck, emptyText, onNewSeason, nextS
         <>
           <div className="mini" tabIndex={0} role="region" aria-label="Matchups table, scrolls">
             <table className="tbl stack">
-              <thead><tr><th>Opponent deck</th><th className="n">Games</th><th className="n">W–L</th><th className="n">Win %</th><th className="n">1st / 2nd</th><th></th></tr></thead>
+              <thead><tr><th>Opponent deck</th><th className="n">Games</th><th className="n">W–L</th><th className="n">Win %</th><th className="n" title="This matchup compared with your win rate with this deck against every other deck">vs your usual</th><th className="n">1st / 2nd</th><th></th></tr></thead>
               <tbody>
                 {rows.map((r) => {
-                  const p = r.w / r.n, v = verdict(r.w, r.n), tag = v ? <span className={`tag ${TAG[v]}`}>{v}</span> : null;
+                  const p = r.w / r.n, v = verdict(r.w, r.n), tag = v ? <span className={`tag ${TAG[v]}`}>{VERDICT_LABEL[v]}</span> : null;
+                  const u = vsUsual(srList, me, r.d);
                   return (
                     <tr key={r.d} className="cursor-pointer hover:bg-bg" tabIndex={0} title="Check this matchup" onClick={() => openRow(r.d)} onKeyDown={(e) => { if (e.key === "Enter") openRow(r.d); }}>
                       <td className="full font-semibold sm:font-normal">{r.d}{tag}</td>
                       <td className="n" data-l="Games">{r.n}</td>
                       <td className="n" data-l="W–L">{r.w}–{r.n - r.w}</td>
                       <td className="n" data-l="Win %"><b>{pct(r.w, r.n)}</b></td>
+                      <td className="n" data-l="vs your usual">{u ? <span className={`font-num ${u.diff >= 8 ? "text-win" : u.diff <= -8 ? "text-loss" : "text-mute"}`}>{u.diff > 0 ? "+" : u.diff < 0 ? "−" : "±"}{Math.abs(u.diff)} pts</span> : <span className="text-mute">–</span>}</td>
                       <td className="n" data-l="1st / 2nd">{pct(r.w1, r.n1)} / {pct(r.w2, r.n2)}</td>
                       <td className="full">
                         <div className="h-2 min-w-[60px] overflow-hidden rounded-full bg-lossbg" aria-hidden="true"><motion.i className="block h-full bg-win" initial={{ width: 0 }} animate={{ width: `${Math.round(p * 100)}%` }} transition={{ duration: 0.6 }} /></div>

@@ -94,10 +94,37 @@ export function verdict(w, n) {
 // Where a matchup sits on the scale, from -3 (strongly unfavored) to 3 (strongly favored).
 // "Slightly" means it leans one way but sits inside the even zone. Under 10 games the same scale is used,
 // marked early, and it stops at favored / unfavored: a handful of games can't show "strongly".
+// Words describe the player's results ("you're winning"), not the matchup itself: the record mixes the
+// matchup with how the player pilots it.
 export function matchupLevel(w, n) {
   const d = w - (n - w), gap = evenGap(n), a = Math.abs(d), sign = d > 0 ? 1 : -1;
   const early = n < VERDICT_MIN, tag = early ? { early: true } : {};
-  if (a <= gap) return a > gap / 2 ? { k: sign, word: d > 0 ? "slightly favored" : "slightly unfavored", unsure: !early, ...tag } : { k: 0, word: "even", unsure: !early, ...tag };
-  if (a <= 2 * gap || early) return { k: 2 * sign, word: d > 0 ? "favored" : "unfavored", ...tag };
-  return { k: 3 * sign, word: d > 0 ? "strongly favored" : "strongly unfavored" };
+  if (a <= gap) return a > gap / 2 ? { k: sign, word: d > 0 ? "leaning your way" : "leaning against you", unsure: !early, ...tag } : { k: 0, word: "even", unsure: !early, ...tag };
+  if (a <= 2 * gap || early) return { k: 2 * sign, word: d > 0 ? "winning" : "losing", ...tag };
+  return { k: 3 * sign, word: d > 0 ? "winning big" : "losing badly" };
+}
+
+// How shown labels read; the stored verdicts stay Favored / Even / Unfavored internally
+export const VERDICT_LABEL = { Favored: "Winning", Even: "Even", Unfavored: "Losing" };
+
+/** This matchup against how the player usually does with the same deck (their games against every other deck). */
+export function vsUsual(games, me, opp) {
+  const rest = games.filter((g) => g.myDeck === me && g.oppDeck !== opp);
+  if (rest.length < 5) return null;
+  const rw = rest.filter((g) => g.result === "W").length;
+  const g = games.filter((x) => x.myDeck === me && x.oppDeck === opp), w = g.filter((x) => x.result === "W").length;
+  if (!g.length) return null;
+  const usual = (rw / rest.length) * 100, here = (w / g.length) * 100;
+  return { usual, here, diff: Math.round(here - usual), restN: rest.length };
+}
+
+/** Earlier games in a matchup against the most recent ones (most recent = last half, at most 10). */
+export function matchupTrend(games, me, opp) {
+  const g = games.filter((x) => x.myDeck === me && x.oppDeck === opp).sort((a, b) => a.t - b.t);
+  if (g.length < VERDICT_MIN) return null;
+  const k = Math.min(10, Math.floor(g.length / 2)), early = g.slice(0, g.length - k), late = g.slice(-k);
+  const rate = (x) => x.filter((y) => y.result === "W").length / x.length;
+  const ew = early.filter((y) => y.result === "W").length, lw = late.filter((y) => y.result === "W").length;
+  const change = Math.round((rate(late) - rate(early)) * 100);
+  return { early: { n: early.length, w: ew }, late: { n: late.length, w: lw }, change, dir: change >= 20 ? "up" : change <= -20 ? "down" : "flat" };
 }

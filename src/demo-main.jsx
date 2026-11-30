@@ -17,6 +17,14 @@ import "./index.css";
 try { const m = localStorage.getItem("amt-theme") || "system"; document.documentElement.classList.toggle("dark-mode", m === "dark" || (m === "system" && matchMedia("(prefers-color-scheme: dark)").matches)); } catch { /* storage off */ }
 
 const DEMO_USER = { id: "demo", demo: true, user_metadata: { full_name: "Demo Player" } };
+// demo.html?linked pretends Google was just connected to an existing Discord account
+if (new URLSearchParams(location.search).has("linked")) {
+  const ago = (m) => new Date(Date.now() - m * 60e3).toISOString();
+  DEMO_USER.identities = [
+    { id: "d1", provider: "discord", created_at: ago(60 * 48), last_sign_in_at: ago(60 * 24) },
+    { id: "g1", provider: "google", created_at: ago(1), last_sign_in_at: ago(1) },
+  ];
+}
 function DemoRoot() {
   const path = usePath();
   if (path.endsWith("/about")) return <About user={DEMO_USER} />;

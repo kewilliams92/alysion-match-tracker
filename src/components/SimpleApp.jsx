@@ -18,9 +18,10 @@ import { Avatar } from "@/components/base/avatar/avatar";
 import { Dropdown } from "@/components/base/dropdown/dropdown";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/application/tabs/tabs";
 import { Button as AriaButton } from "react-aria-components";
-import { LogOut01, Compass03, ArrowLeft, ArrowRight, Lightbulb02, InfoCircle } from "@untitledui/icons";
+import { LogOut01, Compass03, ArrowLeft, ArrowRight, Lightbulb02, InfoCircle, XClose } from "@untitledui/icons";
 import { useTheme, ThemeSwitch } from "./simple/Theme.jsx";
 import { navigate } from "../lib/route.jsx";
+import { signInInfo, providerName } from "../lib/signins.js";
 import { DeckAvatar } from "./FieldPie.jsx";
 import LogBox from "./simple/LogBox.jsx";
 import NumbersCard from "./simple/NumbersCard.jsx";
@@ -168,6 +169,17 @@ export default function SimpleApp({ user }) {
   };
 
   const emptyText = `No games logged${fDeck === ALL && fRank === RALL ? (filters.fSeason === SCUR && seasons.length ? " this season" : "") : " for this filter"} yet. Log your first game and your matchups appear here.`;
+  // sign-in methods: fresh from the server, since a new method may have just been connected
+  const [authUser, setAuthUser] = useState(user);
+  useEffect(() => { if (!user.demo) sb.auth.getUser().then(({ data }) => { if (data?.user) setAuthUser(data.user); }); }, [user]);
+  const signin = signInInfo(authUser);
+  const [linkNote, setLinkNote] = useState(false);
+  useEffect(() => {
+    if (!signin?.justLinked) return;
+    const k = "amt-linked-" + signin.key;
+    try { if (localStorage.getItem(k)) return; localStorage.setItem(k, "1"); } catch { /* storage off: show it anyway */ }
+    setLinkNote(true);
+  }, [signin?.justLinked, signin?.key]);
   const meta = user.user_metadata || {};
   const name = profile.displayName || meta.full_name || meta.name || meta.user_name || user.email || "you";
   const avatar = meta.avatar_url && /^https:\/\//.test(meta.avatar_url) ? meta.avatar_url : null;
@@ -201,7 +213,8 @@ export default function SimpleApp({ user }) {
                 <Avatar size="sm" src={avatar} alt={name} initials={first.slice(0, 1).toUpperCase()} />
               </AriaButton>
               <Dropdown.Popover className="w-60">
-                <div className="border-b border-secondary px-4 py-3 text-sm"><b className="block text-primary">{name}</b><span className="text-tertiary">{user.demo ? "Demo: nothing is saved" : "Your games are private to you"}</span></div>
+                <div className="border-b border-secondary px-4 py-3 text-sm"><b className="block text-primary">{name}</b><span className="text-tertiary">{user.demo ? "Demo: nothing is saved" : "Your games are private to you"}</span>
+                  {signin && <span className="mt-1.5 block text-tertiary">Signed in with <b className="text-secondary">{providerName(signin.current)}</b>{signin.others.length > 0 && <><br />{signin.others.map(providerName).join(" and ")} also connected</>}</span>}</div>
                 <Dropdown.Menu onAction={(k) => { if (k === "tour") startTour(); if (k === "out") sb.auth.signOut(); if (k === "about") navigate("/about"); if (k === "ideas") navigate("/suggestions"); }} disabledKeys={user.demo ? ["out"] : []}>
                   <Dropdown.Item id="tour" icon={Compass03} label="Take the tour" />
                   <Dropdown.Item id="about" icon={InfoCircle} label="About" />
@@ -215,6 +228,15 @@ export default function SimpleApp({ user }) {
       </header>
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 md:px-8 md:py-8">
+        {linkNote && signin && (
+          <div role="status" className="mb-6 flex items-start gap-3 rounded-xl bg-primary px-4 py-3.5 shadow-xs ring-1 ring-secondary">
+            <InfoCircle className="mt-0.5 size-5 shrink-0 text-fg-brand-primary" aria-hidden="true" />
+            <p className="m-0 flex-1 text-[15px] text-secondary">
+              You signed in with <b className="text-primary">{providerName(signin.current)}</b>. It uses the same email as your {signin.others.map(providerName).join(" and ")} sign-in, so you're in your existing account and all your games are here. You can sign in with either one from now on.
+            </p>
+            <button type="button" aria-label="Dismiss" onClick={() => setLinkNote(false)} className="-m-1 cursor-pointer rounded-md border-0 bg-transparent p-1 text-fg-quaternary hover:text-fg-secondary"><XClose className="size-5" /></button>
+          </div>
+        )}
         {page === "home" ? (
           <>
             <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

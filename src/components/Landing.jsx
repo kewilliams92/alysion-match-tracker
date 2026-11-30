@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
+import { rememberSignIn } from "../lib/signins.js";
 import { sb, enabledProviders } from "../lib/api.js";
 import FieldPie from "./FieldPie.jsx";
 import Footer from "./Footer.jsx";
@@ -38,6 +39,7 @@ export default function Landing() {
   }, []);
   const signIn = async (provider = "discord") => {
     setBusy(true);
+    rememberSignIn(provider);
     const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } });
     if (error) { setBusy(false); setMsg("Couldn't start sign-in. Try again."); }
   };

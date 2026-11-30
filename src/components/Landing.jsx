@@ -4,6 +4,7 @@ import { rememberSignIn } from "../lib/signins.js";
 import { sb, enabledProviders } from "../lib/api.js";
 import FieldPie from "./FieldPie.jsx";
 import Footer from "./Footer.jsx";
+import SignInScreen from "./SignInScreen.jsx";
 import { deckHue } from "../lib/decks.js";
 
 const DEMO = [
@@ -31,6 +32,11 @@ export default function Landing() {
   const [prov, setProv] = useState(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  // back button from Discord / Google can restore this page as it was: clear the sign-in screen
+  useEffect(() => {
+    const on = (e) => { if (e.persisted) setBusy(false); };
+    addEventListener("pageshow", on); return () => removeEventListener("pageshow", on);
+  }, []);
   useEffect(() => {
     enabledProviders().then(setProv);
     const q = new URLSearchParams(location.search + "&" + location.hash.replace(/^#/, ""));
@@ -43,7 +49,9 @@ export default function Landing() {
     setMsg("Sign-in didn't finish: " + err.replace(/\+/g, " "));
   }, []);
   const signIn = async (provider = "discord", { forceApprove = false } = {}) => {
-    setBusy(true);
+    setBusy(provider);
+    // let the "Signing you in" screen paint before the browser leaves for Discord / Google
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)));
     // Discord shows its "Authorize" screen every time unless asked not to. Skip it for players who
     // have signed in with Discord on this device before (they've already approved the tracker).
     let seen = false; try { seen = localStorage.getItem("amt-discord-approved") === "1"; } catch { /* storage off */ }
@@ -59,6 +67,7 @@ export default function Landing() {
 
   return (
     <div>
+      {busy && <SignInScreen text={`Signing you in with ${busy === "google" ? "Google" : "Discord"}…`} />}
       <section className="housing pb-24 pt-12 sm:pt-16">
         <div className="wrap grid max-w-[1280px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
           <div>

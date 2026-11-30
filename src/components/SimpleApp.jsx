@@ -50,6 +50,9 @@ export default function SimpleApp({ user }) {
   const seasons = tour != null ? NO_SEASONS : profile.seasons;
   const desk = useMedia("(min-width: 960px)");
   const [filters, setFilters] = useState({ fDeck: ALL, fRank: RALL, fSeason: SCUR });
+  // the deck picked in Log a game: the stats follow it, even before its first game
+  const [picked, setPicked] = useState("");
+  const onDeckChange = useCallback((d) => { setPicked(d || ""); setFilters((f) => ({ ...f, fDeck: d || ALL })); }, []);
   const [view, setView] = useState("matchups");
   // two pages: home (log a game + numbers) and details (#details); the browser's back button works too
   const [page, setPage] = useState(() => (location.hash === "#details" ? "details" : "home"));
@@ -114,7 +117,7 @@ export default function SimpleApp({ user }) {
   }, [games, filters.fSeason, cur, seasonOf]);
   const mine = [...new Set(inSeason.map((g) => g.myDeck))].sort((a, b) => a.localeCompare(b));
   const groups = [...TIERS, "Master"].filter((r) => inSeason.some((g) => g.rank.startsWith(r)));
-  const fDeck = filters.fDeck === ALL || mine.includes(filters.fDeck) ? filters.fDeck : ALL;
+  const fDeck = filters.fDeck === ALL || mine.includes(filters.fDeck) || (picked && filters.fDeck === picked) ? filters.fDeck : ALL;
   const fRank = filters.fRank === RALL || groups.includes(filters.fRank) ? filters.fRank : RALL;
   const sr = inSeason.filter((g) => fRank === RALL || g.rank.startsWith(fRank));
   const list = sr.filter((g) => fDeck === ALL || g.myDeck === fDeck);
@@ -186,7 +189,7 @@ export default function SimpleApp({ user }) {
 
 
   const first = String(name).split(/\s+/)[0];
-  const deckChoices = [[ALL, "All my decks"], ...mine.map((d) => [d, d])];
+  const deckChoices = [[ALL, "All my decks"], ...[...mine, ...(fDeck !== ALL && !mine.includes(fDeck) ? [fDeck] : [])].sort((a, b) => a.localeCompare(b)).map((d) => [d, d])];
   const rankChoices = [[RALL, "All ranks"], ...groups.map((r) => [r, r])];
   const card = "rounded-xl bg-primary shadow-xs ring-1 ring-secondary";
   const filtersEl = (
@@ -247,7 +250,7 @@ export default function SimpleApp({ user }) {
               {filtersEl}
             </div>
             <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
-              <LogBox profile={profile} other={other} onLog={onLog} notify={notify} status={status} lock={tour != null ? null : lock} preview={tour != null ? SAMPLE_LOG : null} />
+              <LogBox onDeckChange={onDeckChange} profile={profile} other={other} onLog={onLog} notify={notify} status={status} lock={tour != null ? null : lock} preview={tour != null ? SAMPLE_LOG : null} />
               <NumbersCard list={list} onShare={() => setSharing(true)} />
             </div>
             {/* the way into the details page */}

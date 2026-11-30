@@ -124,10 +124,12 @@ export default function SimpleApp({ user }) {
 
   const seasonChoices = [[SCUR, `${seasonLabel(seasons, cur)} · current`], ...Array.from({ length: cur - 1 }, (_, k) => cur - 1 - k).map((n) => [String(n), seasonLabel(seasons, n)]), ...(cur > 1 ? [[SALL, "All seasons"]] : [])];
 
-  // Pie: every deck you face gets its own slice, coloured by the deck's card colour (white for two-colour decks)
+  // Pie: every deck you face gets its own slice, coloured by the deck's card colour (white for two-colour decks).
+  // With one of your decks picked, it shows only the decks you've faced with that deck.
   const field = useMemo(() => {
+    const src = fDeck === ALL ? sr : list;
     const c = new Map(), won = new Map();
-    for (const g of sr) { c.set(g.oppDeck, (c.get(g.oppDeck) || 0) + 1); if (g.result === "W") won.set(g.oppDeck, (won.get(g.oppDeck) || 0) + 1); }
+    for (const g of src) { c.set(g.oppDeck, (c.get(g.oppDeck) || 0) + 1); if (g.result === "W") won.set(g.oppDeck, (won.get(g.oppDeck) || 0) + 1); }
     const ranked = [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     const all = new Map(); for (const g of games) all.set(g.oppDeck, (all.get(g.oppDeck) || 0) + 1);
     const overall = [...all.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map((x) => x[0]);
@@ -137,7 +139,7 @@ export default function SimpleApp({ user }) {
     const pctTxt = (w, n) => `${Math.round((w / n) * 1000) / 10}%`;
     const recFor = (d) => {
       if (fDeck !== ALL) {
-        const g = sr.filter((x) => x.myDeck === fDeck && x.oppDeck === d), w = g.filter((x) => x.result === "W").length;
+        const g = src.filter((x) => x.oppDeck === d), w = g.filter((x) => x.result === "W").length;
         return g.length ? [{ t: `${w}–${g.length - w} · ${pctTxt(w, g.length)} won`, good: w / g.length >= 0.5 }] : [{ t: "No games against this deck", full: `No games against this deck using ${fDeck}`, good: null }, { t: `using ${bossName(fDeck)}`, full: "", good: null }];
       }
       const e = bw.get(d);
@@ -151,8 +153,8 @@ export default function SimpleApp({ user }) {
       const hue = deckHue(d), color = hue ? `var(--d${hue})` : `var(${SLOTS[slots[i]]})`;
       return { d, n, rec: recFor(d), color, line: hue === "Multi" ? "var(--mute)" : color };
     });
-    return { slices, total: sr.length, decks: ranked.length };
-  }, [sr, games, fDeck]);
+    return { slices, total: src.length, decks: ranked.length };
+  }, [sr, list, games, fDeck]);
 
   const onLog = async (g) => {
     try {
@@ -280,7 +282,7 @@ export default function SimpleApp({ user }) {
             <section className={card} aria-labelledby="fh" data-tour="field">
               <div className="border-b border-secondary px-5 py-4">
                 <h2 id="fh" className="font-display text-[24px] leading-none text-primary">What you're facing</h2>
-                <p className="m-0 mt-1 text-sm text-tertiary">{field.total ? `${plural(field.total, "game")} against ${plural(field.decks, "deck")}. Hover or press a slice for your record; click to keep it highlighted.` : "The decks you play against show here."}</p>
+                <p className="m-0 mt-1 text-sm text-tertiary">{field.total ? `${plural(field.total, "game")}${fDeck !== ALL ? ` with ${fDeck}` : ""} against ${plural(field.decks, "deck")}. Hover or press a slice for your record; click to keep it highlighted.` : fDeck !== ALL ? `No games with ${fDeck} for these filters yet.` : "The decks you play against show here."}</p>
               </div>
               <div className="px-5 py-5">{field.total ? <FieldPie slices={field.slices} total={field.total} autoPin={tourId === "field" ? SAMPLE_PIN : null} /> : <p className="py-8 text-center text-sm text-tertiary">No games for these filters yet.</p>}</div>
             </section>

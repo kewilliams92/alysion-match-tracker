@@ -62,3 +62,25 @@ begin
     left(new.message, 1500)));
   return new;
 end; $$;
+
+-- Fix: counting uploads inside the storage policy re-ran the storage policies (infinite recursion).
+-- Count in a helper that bypasses them instead.
+create or replace function private.suggestion_uploads_today(uid uuid)
+returns integer language sql stable security definer set search_path = '' as $$
+  select count(*)::int from storage.objects o
+  where o.bucket_id = 'suggestion-images' and o.owner_id = uid::text and o.created_at > now() - interval '24 hours';
+$$;
+revoke all on function private.suggestion_uploads_today(uuid) from public;
+grant execute on function private.suggestion_uploads_today(uuid) to authenticated;
+grant usage on schema private to authenticated;
+drop policy if exists "players upload suggestion images" on storage.objects;
+create policy "players upload suggestion images" on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'suggestion-images'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.jpg$'
+    and private.suggestion_uploads_today((select auth.uid())) < 15
+  );
+-- trigger functions are never called directly
+revoke all on function private.alert_suggestion() from public, anon, authenticated;
+revoke all on function private.guard_suggestions() from public, anon, authenticated;

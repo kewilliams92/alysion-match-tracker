@@ -12,7 +12,7 @@ const RESULT = {
 const RANK_ITEMS = [...TIERS.flatMap((r) => stepsFor(r).map((t) => ({ id: `${r} ${t}`, label: `${r} ${t}` }))), { id: "Master", label: "Master" }];
 
 /** Log a game with Untitled UI parts. Same two-tap flow: tap Won or Lost, then tap again to confirm. */
-export default function LogBox({ profile, other, onLog, notify, status, lock, preview, onDeckChange }) {
+export default function LogBox({ profile, other, onLog, notify, status, lock, preview, onDeckChange, onRankChange }) {
   const [myDeck, setMyDeck] = useState(profile.lastMyDeck || "");
   const [opp, setOpp] = useState("");
   const [rank, setRank] = useState(profile.lastRank || "");
@@ -59,7 +59,7 @@ export default function LogBox({ profile, other, onLog, notify, status, lock, pr
         )}
         <DeckCombo id="myDeckQ" label="Your deck" value={preview ? preview.myDeck : myDeck} onChange={(d) => { setMyDeck(d); if (!preview) onDeckChange?.(d); }} other={other} placeholder="Type to search, e.g. ragna" />
         <div className="pt-3.5">
-          <Select label="Your rank" placeholder="Choose your rank…" items={items} selectedKey={v.rank || null} onSelectionChange={(k) => setRank(String(k))} popoverClassName="max-h-80">
+          <Select label="Your rank" placeholder="Choose your rank…" items={items} selectedKey={v.rank || null} onSelectionChange={(k) => { setRank(String(k)); if (!preview) onRankChange?.(String(k)); }} popoverClassName="max-h-80">
             {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
           </Select>
         </div>

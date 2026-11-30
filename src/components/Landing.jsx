@@ -35,25 +35,12 @@ export default function Landing() {
     enabledProviders().then(setProv);
     const q = new URLSearchParams(location.search + "&" + location.hash.replace(/^#/, ""));
     const err = q.get("error_description");
-    if (!err) return;
-    history.replaceState(null, "", location.pathname);
-    // a quick Discord sign-in (no approval screen) can fail if Discord wants approval again: retry once with the screen
-    let quick = null; try { quick = sessionStorage.getItem("amt-discord-quick"); sessionStorage.removeItem("amt-discord-quick"); } catch { /* storage off */ }
-    if (quick) { signIn("discord", { forceApprove: true }); return; }
-    setMsg("Sign-in didn't finish: " + err.replace(/\+/g, " "));
+    if (err) { setMsg("Sign-in didn't finish: " + err.replace(/\+/g, " ")); history.replaceState(null, "", location.pathname); }
   }, []);
-  const signIn = async (provider = "discord", { forceApprove = false } = {}) => {
+  const signIn = async (provider = "discord") => {
     setBusy(true);
-    // Discord shows its "Authorize" screen every time unless asked not to. Skip it for players who
-    // have signed in with Discord on this device before (they've already approved the tracker).
-    let seen = false; try { seen = localStorage.getItem("amt-discord-approved") === "1"; } catch { /* storage off */ }
-    const quick = provider === "discord" && seen && !forceApprove;
-    try { if (quick) sessionStorage.setItem("amt-discord-quick", "1"); else sessionStorage.removeItem("amt-discord-quick"); } catch { /* storage off */ }
     rememberSignIn(provider);
-    const { error } = await sb.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: location.origin + location.pathname, ...(quick ? { queryParams: { prompt: "none" } } : {}) },
-    });
+    const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } });
     if (error) { setBusy(false); setMsg("Couldn't start sign-in. Try again."); }
   };
 

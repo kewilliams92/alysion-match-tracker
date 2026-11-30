@@ -184,13 +184,6 @@ export default function SimpleApp({ user }) {
   const [authUser, setAuthUser] = useState(user);
   useEffect(() => { if (!user.demo) sb.auth.getUser().then(({ data }) => { if (data?.user) setAuthUser(data.user); }); }, [user]);
   const signin = signInInfo(authUser);
-  useEffect(() => {
-    if (user.demo) return;
-    try {
-      sessionStorage.removeItem("amt-discord-quick");
-      if (signin?.current === "discord" || signin?.others.includes("discord")) localStorage.setItem("amt-discord-approved", "1");
-    } catch { /* storage off */ }
-  }, [user.demo, signin?.current, signin?.others?.length]);
   const [linkNote, setLinkNote] = useState(false);
   useEffect(() => {
     if (!signin?.justLinked) return;

@@ -1,3 +1,5 @@
+import { Link } from "../lib/route.jsx";
+
 // Copyright and affiliation notice, shown on every page of the tracker.
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -9,6 +11,10 @@ export default function Footer() {
         </p>
         <p className="m-0 mt-3">
           All other content © {year} Alysion Match Tracker.{" "}
+          <Link to="/about" className="text-cob2 underline-offset-2 hover:underline">About</Link>
+          {" · "}
+          <Link to="/suggestions" className="text-cob2 underline-offset-2 hover:underline">Suggestions</Link>
+          {" · "}
           <a href="/privacy.html" className="text-cob2 underline-offset-2 hover:underline">Privacy policy</a>
           {" · "}
           <a href="/terms.html" className="text-cob2 underline-offset-2 hover:underline">Terms of use</a>

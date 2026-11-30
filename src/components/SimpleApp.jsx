@@ -18,8 +18,9 @@ import { Avatar } from "@/components/base/avatar/avatar";
 import { Dropdown } from "@/components/base/dropdown/dropdown";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/application/tabs/tabs";
 import { Button as AriaButton } from "react-aria-components";
-import { LogOut01, Compass03, ArrowLeft, ArrowRight, Sun, Moon01, Monitor01 } from "@untitledui/icons";
-import { ButtonGroup, ButtonGroupItem } from "@/components/base/button-group/button-group";
+import { LogOut01, Compass03, ArrowLeft, ArrowRight, Lightbulb02, InfoCircle } from "@untitledui/icons";
+import { useTheme, ThemeSwitch } from "./simple/Theme.jsx";
+import { navigate } from "../lib/route.jsx";
 import { DeckAvatar } from "./FieldPie.jsx";
 import LogBox from "./simple/LogBox.jsx";
 import NumbersCard from "./simple/NumbersCard.jsx";
@@ -35,29 +36,6 @@ function Filter({ label, value, choices, onChange }) {
     <Select aria-label={label} size="sm" selectedKey={value} onSelectionChange={(k) => onChange(String(k))} items={choices.map(([id, l]) => ({ id, label: l }))} className="min-w-0">
       {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
     </Select>
-  );
-}
-
-// Light / dark / follow the device. Untitled UI's dark mode is a class on <html>.
-function useTheme() {
-  const [mode, setMode] = useState(() => { try { return localStorage.getItem("amt-theme") || "system"; } catch { return "system"; } });
-  useEffect(() => {
-    const mq = matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => document.documentElement.classList.toggle("dark-mode", mode === "dark" || (mode === "system" && mq.matches));
-    apply(); try { localStorage.setItem("amt-theme", mode); } catch { /* storage off */ }
-    mq.addEventListener("change", apply); return () => mq.removeEventListener("change", apply);
-  }, [mode]);
-  return [mode, setMode];
-}
-
-function ThemeSwitch({ mode, setMode }) {
-  return (
-    <ButtonGroup size="sm" aria-label="Colour theme" selectedKeys={new Set([mode])} disallowEmptySelection
-      onSelectionChange={(k) => { const v = [...k][0]; if (v) setMode(String(v)); }}>
-      <ButtonGroupItem id="light" iconLeading={Sun} aria-label="Light mode" className="selected:bg-[var(--solid)] selected:text-[var(--on-solid)] selected:*:data-icon:text-[var(--on-solid)]" />
-      <ButtonGroupItem id="dark" iconLeading={Moon01} aria-label="Dark mode" className="selected:bg-[var(--solid)] selected:text-[var(--on-solid)] selected:*:data-icon:text-[var(--on-solid)]" />
-      <ButtonGroupItem id="system" iconLeading={Monitor01} aria-label="Match my device" className="selected:bg-[var(--solid)] selected:text-[var(--on-solid)] selected:*:data-icon:text-[var(--on-solid)]" />
-    </ButtonGroup>
   );
 }
 
@@ -224,8 +202,10 @@ export default function SimpleApp({ user }) {
               </AriaButton>
               <Dropdown.Popover className="w-60">
                 <div className="border-b border-secondary px-4 py-3 text-sm"><b className="block text-primary">{name}</b><span className="text-tertiary">{user.demo ? "Demo: nothing is saved" : "Your games are private to you"}</span></div>
-                <Dropdown.Menu onAction={(k) => { if (k === "tour") startTour(); if (k === "out") sb.auth.signOut(); }} disabledKeys={user.demo ? ["out"] : []}>
+                <Dropdown.Menu onAction={(k) => { if (k === "tour") startTour(); if (k === "out") sb.auth.signOut(); if (k === "about") navigate("/about"); if (k === "ideas") navigate("/suggestions"); }} disabledKeys={user.demo ? ["out"] : []}>
                   <Dropdown.Item id="tour" icon={Compass03} label="Take the tour" />
+                  <Dropdown.Item id="about" icon={InfoCircle} label="About" />
+                  <Dropdown.Item id="ideas" icon={Lightbulb02} label="Suggestions" />
                   <Dropdown.Item id="out" icon={LogOut01} label={user.demo ? "Log out (off in the demo)" : "Log out"} />
                 </Dropdown.Menu>
               </Dropdown.Popover>

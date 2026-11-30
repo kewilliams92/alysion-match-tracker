@@ -3,6 +3,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { MotionConfig } from "motion/react";
 import SimpleApp from "./components/SimpleApp.jsx";
+import About from "./components/pages/About.jsx";
+import Suggestions from "./components/pages/Suggestions.jsx";
+import { usePath } from "./lib/route.jsx";
 import "@fontsource/agdasima/400.css";
 import "@fontsource/agdasima/700.css";
 import "@fontsource/share-tech/400.css";
@@ -12,6 +15,12 @@ import "./index.css";
 try { const m = localStorage.getItem("amt-theme") || "system"; document.documentElement.classList.toggle("dark-mode", m === "dark" || (m === "system" && matchMedia("(prefers-color-scheme: dark)").matches)); } catch { /* storage off */ }
 
 const DEMO_USER = { id: "demo", demo: true, user_metadata: { full_name: "Demo Player" } };
+function DemoRoot() {
+  const path = usePath();
+  if (path.endsWith("/about")) return <About user={DEMO_USER} />;
+  if (path.endsWith("/suggestions")) return <Suggestions user={DEMO_USER} />;
+  return <SimpleApp user={DEMO_USER} />;
+}
 createRoot(document.getElementById("root")).render(
-  <StrictMode><MotionConfig reducedMotion="user"><SimpleApp user={DEMO_USER} /></MotionConfig></StrictMode>
+  <StrictMode><MotionConfig reducedMotion="user"><DemoRoot /></MotionConfig></StrictMode>
 );

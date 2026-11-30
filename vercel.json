@@ -3,9 +3,28 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/card-art/:file", "destination": "https://world.digimoncard.com/images/cardlist/card/:file" }
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/suggestions",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/card-art/:file",
+      "destination": "https://world.digimoncard.com/images/cardlist/card/:file"
+    }
   ],
   "headers": [
-    { "source": "/card-art/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, s-maxage=2592000" }] }
+    {
+      "source": "/card-art/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, s-maxage=2592000"
+        }
+      ]
+    }
   ]
 }

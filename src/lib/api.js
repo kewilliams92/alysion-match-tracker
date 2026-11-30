@@ -79,3 +79,13 @@ export async function enabledProviders() {
   } catch { /* offline: assume Discord */ }
   return { discord: true };
 }
+
+/** Send a bug report or idea. Returns { ok } or { ok: false, error } with a message for the player. */
+export async function sendSuggestion({ kind, message, contactOk }) {
+  const { error } = await sb.from("suggestions").insert({ kind, message, contact_ok: !!contactOk });
+  if (!error) return { ok: true };
+  const m = `${error.message} ${error.hint || ""}`;
+  if (m.includes("suggestion_limit")) return { ok: false, error: "You've sent 5 suggestions in the last 24 hours, the daily limit. You can send more tomorrow." };
+  if (m.includes("not_signed_in") || error.code === "42501") return { ok: false, error: "Sign in again, then send your suggestion." };
+  return { ok: false, error: "It didn't send. Check your connection and try again." };
+}

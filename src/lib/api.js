@@ -80,10 +80,22 @@ export async function enabledProviders() {
   return { discord: true };
 }
 
-/** Send a bug report or idea. Returns { ok } or { ok: false, error } with a message for the player. */
-export async function sendSuggestion({ kind, message, contactOk }) {
-  const { error } = await sb.from("suggestions").insert({ kind, message, contact_ok: !!contactOk });
+/** Send a bug report or idea, with up to 3 screenshots (already shrunk to JPEG).
+ *  Returns { ok } or { ok: false, error } with a message for the player. */
+export async function sendSuggestion({ kind, message, contactOk, images = [], userId }) {
+  const paths = [];
+  for (const blob of images.slice(0, 3)) {
+    const path = `${userId}/${crypto.randomUUID()}.jpg`;
+    const { error } = await sb.storage.from("suggestion-images").upload(path, blob, { contentType: "image/jpeg", upsert: false });
+    if (error) {
+      if (paths.length) await sb.storage.from("suggestion-images").remove(paths);
+      return { ok: false, error: /exceeded|too large|size/i.test(error.message) ? "One of the images is too large. Try a smaller screenshot." : /row-level|policy|security/i.test(error.message) ? "You've uploaded the most screenshots allowed today. Send it without images, or try tomorrow." : "A screenshot didn't upload. Check your connection and try again." };
+    }
+    paths.push(path);
+  }
+  const { error } = await sb.from("suggestions").insert({ kind, message, contact_ok: !!contactOk, images: paths });
   if (!error) return { ok: true };
+  if (paths.length) await sb.storage.from("suggestion-images").remove(paths); // don't leave orphaned files
   const m = `${error.message} ${error.hint || ""}`;
   if (m.includes("suggestion_limit")) return { ok: false, error: "You've sent 5 suggestions in the last 24 hours, the daily limit. You can send more tomorrow." };
   if (m.includes("not_signed_in") || error.code === "42501") return { ok: false, error: "Sign in again, then send your suggestion." };

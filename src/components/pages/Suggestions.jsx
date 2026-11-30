@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { sendSuggestion } from "../../lib/api.js";
 import { navigate } from "../../lib/route.jsx";
 import PageShell from "./PageShell.jsx";
+import ScreenshotPicker from "./ScreenshotPicker.jsx";
 
 const MAX = 2000;
 // short labels fit three across on a phone; the longer ones show from tablet width up
@@ -22,6 +23,7 @@ export default function Suggestions({ user }) {
   const [kind, setKind] = useState("idea");
   const [message, setMessage] = useState("");
   const [contactOk, setContactOk] = useState(false);
+  const [images, setImages] = useState([]);
   const [state, setState] = useState({ busy: false, error: "", sent: false });
   const k = KINDS[kind], len = message.trim().length;
 
@@ -29,9 +31,9 @@ export default function Suggestions({ user }) {
     e.preventDefault();
     if (!len) return;
     setState({ busy: true, error: "", sent: false });
-    const r = user?.demo ? { ok: true } : await sendSuggestion({ kind, message: message.trim().slice(0, MAX), contactOk });
+    const r = user?.demo ? { ok: true } : await sendSuggestion({ kind, message: message.trim().slice(0, MAX), contactOk, images: images.map((i) => i.blob), userId: user.id });
     setState({ busy: false, error: r.ok ? "" : r.error, sent: r.ok });
-    if (r.ok) setMessage("");
+    if (r.ok) { setMessage(""); images.forEach((i) => URL.revokeObjectURL(i.url)); setImages([]); }
   }
 
   return (
@@ -68,6 +70,7 @@ export default function Suggestions({ user }) {
               </div>
               <TextArea label={k.field} hint={<span className="flex justify-between gap-3"><span>{k.hint}</span><span className="shrink-0 tabular-nums">{message.length}/{MAX}</span></span>}
                 value={message} onChange={(v) => { setMessage(v.slice(0, MAX)); if (state.error) setState((s) => ({ ...s, error: "" })); }} rows={7} isDisabled={!user} aria-label={k.field} />
+              <ScreenshotPicker images={images} setImages={setImages} disabled={!user || state.busy} onError={(m) => setState((x) => ({ ...x, error: m }))} />
               <Checkbox isSelected={contactOk} onChange={setContactOk} isDisabled={!user} label="You can email me about this" hint="We'd use the email on your Discord or Google account, only to ask about this message." />
               {state.error && <p role="alert" className="m-0 rounded-lg bg-error-primary px-3 py-2.5 text-sm text-error-primary">{state.error}</p>}
               {user ? (

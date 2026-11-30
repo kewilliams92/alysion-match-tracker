@@ -3,9 +3,9 @@ import { motion, AnimatePresence } from "motion/react";
 import { ImagePlus, XClose } from "@untitledui/icons";
 
 export const MAX_IMAGES = 3;
-const MAX_SIDE = 1600;
+const MAX_SIDE = 2560;
 
-/** Shrink to at most 1600px on the long side and re-save as JPEG. Re-saving also drops GPS and other photo data. */
+/** Shrink to at most 2560px on the long side (keeps phone-screenshot text sharp) and re-save as JPEG. Re-saving also drops GPS and other photo data. */
 export async function prepareImage(file) {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));

@@ -14,7 +14,7 @@ function Metric({ label, value, foot, badge }) {
   return (
     <div className="min-w-0">
       <div className="flex items-center gap-2 text-sm font-medium text-tertiary">{label}{badge}</div>
-      <div className="mt-1 font-display text-[34px] leading-none font-bold text-primary tabular-nums sm:text-[38px]">{value}</div>
+      <div className="mt-1 font-num text-[32px] leading-none font-bold text-primary sm:text-[36px]">{value}</div>
       <div className="mt-1.5 text-sm text-tertiary">{foot}</div>
     </div>
   );
@@ -76,9 +76,9 @@ export default function NumbersCard({ list, onShare }) {
           <h3 className="font-display text-[19px] leading-none text-primary">Win rate over time</h3>
           <ButtonGroup size="sm" selectedKeys={new Set([range])} disallowEmptySelection aria-label="How many games to show"
             onSelectionChange={(keys) => { const k = [...keys][0]; if (k) setRange(String(k)); }}>
-            <ButtonGroupItem id="25">Last 25</ButtonGroupItem>
-            <ButtonGroupItem id="50">Last 50</ButtonGroupItem>
-            <ButtonGroupItem id="all">All</ButtonGroupItem>
+            <ButtonGroupItem id="25" className="font-num">Last 25</ButtonGroupItem>
+            <ButtonGroupItem id="50" className="font-num">Last 50</ButtonGroupItem>
+            <ButtonGroupItem id="all" className="font-num">All</ButtonGroupItem>
           </ButtonGroup>
         </div>
         {data.length < 2 ? <p className="py-8 text-center text-sm text-tertiary">Log two games to see your trend.</p> : (

@@ -121,7 +121,7 @@ export default function ShareDialog({ open, onClose, games, seasons, seasonOf, i
               {sel("shSeason", "Season", opt.season, (v) => setOpt((o) => ({ ...o, season: v })), seasonOpts)}
               {sel("shRank", "Rank", rank, (v) => setOpt((o) => ({ ...o, rank: v })), [[RALL, "All ranks"], ...groups.map((r) => [r, r])])}
               <span className="lbl">Shape</span>
-              <Seg value={format} onChange={setFormat} label="Image shape" layoutId="shFmt" options={Object.entries(FORMATS).map(([k, f]) => [k, f.label])} />
+              <Seg value={format} onChange={setFormat} label="Image shape" layoutId="shFmt" options={Object.entries(FORMATS).map(([k, f]) => { const [name, ratio] = f.label.split(" "); return [k, <>{name} <span className="font-num">{ratio}</span></>]; })} />
               <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm">
                 <input type="checkbox" className="h-5 w-5 accent-[var(--cob2)]" checked={showStreak} onChange={(e) => setShowStreak(e.target.checked)} />
                 Show my best win streak

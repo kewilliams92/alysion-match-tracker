@@ -48,7 +48,8 @@
 /* VOICE: a quick, confident game tool — tap, save, back to the ladder.
    IDEA: a digivice scoreboard: cobalt housing, a lit screen, two big result buttons.
    THE ONE BOLD THING: the "What you're facing" pie, where every slice is the boss Digimon you keep running into.
-   TYPE: Agdasima for titles and numbers, Share Tech for text (both self-hosted via Fontsource). */
+   TYPE: Pixelify Sans (Digivice-screen pixels) for titles, buttons, tabs and labels;
+   Atkinson Hyperlegible for text and every number, so figures are always easy to read. Self-hosted via Fontsource. */
 :root {
   color-scheme: light;
   --bg: var(--color-bg-secondary);
@@ -86,9 +87,10 @@
   --color-loss: var(--loss);
   --color-winbg: var(--winbg);
   --color-lossbg: var(--lossbg);
-  --font-display: Agdasima, "Share Tech", system-ui, sans-serif;
-  --font-sans: "Share Tech", system-ui, sans-serif;
-  --font-body: "Share Tech", system-ui, sans-serif;
+  --font-display: "Pixelify Sans", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-num: "Atkinson Hyperlegible", system-ui, sans-serif;
 }
 
 @layer base {
@@ -211,3 +213,11 @@ footer a:hover { color: var(--mute); }
 
 /* dark mode switches every light-dark() colour (beats the :root light setting) */
 html.dark-mode { color-scheme: dark; }
+
+/* Pixel font on the controls (buttons, tabs, toggles, labels, table headings, tags).
+   Dropdown triggers and list items keep the readable font: they show deck names and ranks. */
+button:not([aria-haspopup]), [role="tab"], [role="radio"], label, .lbl, th, .tag, nav a {
+  font-family: var(--font-display);
+}
+/* numbers: always the readable font, with figures that line up */
+.font-num.font-num, .font-num.font-num * { font-family: var(--font-num); font-variant-numeric: tabular-nums; }

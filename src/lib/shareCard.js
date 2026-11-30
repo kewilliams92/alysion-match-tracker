@@ -29,13 +29,18 @@ export function loadImg(url) {
 export async function fontsReady() {
   if (!document.fonts) return;
   await Promise.all([
-    document.fonts.load('700 100px Agdasima'), document.fonts.load('400 40px Agdasima'),
-    document.fonts.load('400 20px "Share Tech"'),
+    document.fonts.load('700 100px "Pixelify Sans"'), document.fonts.load('600 40px "Pixelify Sans"'),
+    document.fonts.load('400 20px "Atkinson Hyperlegible"'), document.fonts.load('700 100px "Atkinson Hyperlegible"'),
   ]).catch(() => {});
 }
 
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
-const font = (ctx, weight, size, fam = "Inter") => { ctx.font = fam === "Inter" ? `400 ${size}px "Share Tech", system-ui, sans-serif` : `${weight >= 600 ? 700 : 400} ${size}px Agdasima, "Share Tech", sans-serif`; };
+// "Chakra" = titles (pixel font), "Num" = numbers (readable bold), anything else = body text
+const font = (ctx, weight, size, fam = "Inter") => {
+  ctx.font = fam === "Chakra" ? `${weight >= 650 ? 700 : 600} ${size}px "Pixelify Sans", "Atkinson Hyperlegible", sans-serif`
+    : fam === "Num" ? `700 ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`
+    : `${weight >= 600 ? 700 : 400} ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+};
 function fitFont(ctx, text, weight, size, fam, maxW, min = 18) {
   let s = size; font(ctx, weight, s, fam);
   while (s > min && ctx.measureText(text).width > maxW) { s -= 2; font(ctx, weight, s, fam); }
@@ -126,7 +131,7 @@ function tile(ctx, x, y, w, h, value, label) {
   ctx.fillStyle = "rgba(255,255,255,.11)"; ctx.beginPath(); ctx.roundRect(x, y, w, h, 24); ctx.fill();
   ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#fff";
-  fitFont(ctx, value, 700, 50, "Chakra", w - 48, 28); ctx.fillText(value, x + 24, y + h * 0.52);
+  fitFont(ctx, value, 700, 50, "Num", w - 48, 28); ctx.fillText(value, x + 24, y + h * 0.52);
   fitFont(ctx, label, 500, 22, "Inter", w - 40, 15); ctx.fillStyle = SOFT; ctx.fillText(label, x + 24, y + h * 0.82);
 }
 // One slice of the pie, drawn centred on 0,0 (caller translates)
@@ -287,7 +292,7 @@ export async function drawShareCard(canvas, d) {
 
   // the headline number
   y += 200;
-  ctx.fillStyle = "#fff"; font(ctx, 700, d.format === "portrait" ? 210 : 168, "Chakra"); ctx.fillText(st.rate, P - 8, y);
+  ctx.fillStyle = "#fff"; font(ctx, 700, d.format === "portrait" ? 196 : 156, "Num"); ctx.fillText(st.rate, P - 8, y);
   const rw = ctx.measureText(st.rate).width;
   font(ctx, 600, 30); ctx.fillStyle = "#ffd2b8";
   const lift = d.format === "portrait" ? 92 : 72;

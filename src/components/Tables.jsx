@@ -84,7 +84,7 @@ function MatchupCheck({ srList, me, pick, setPick, open, setOpen, boxRef }) {
                   <div className="mt-4 grid grid-cols-2 gap-2">
                     {[["Going 1st", g1], ["Going 2nd", g2]].map(([lbl, x]) => (
                       <div key={lbl} className="rounded-xl bg-bg px-3 py-2">
-                        <b className="block font-display text-[22px] leading-tight" style={{ color: x.n ? (x.w / x.n >= 0.5 ? "var(--win)" : "var(--loss)") : "var(--mute)" }}>{x.n ? pct(x.w, x.n) : "–"}</b>
+                        <b className="block font-num text-[22px] leading-tight" style={{ color: x.n ? (x.w / x.n >= 0.5 ? "var(--win)" : "var(--loss)") : "var(--mute)" }}>{x.n ? pct(x.w, x.n) : "–"}</b>
                         <span className="text-xs text-mute">{lbl} · {x.w}–{x.n - x.w}</span>
                       </div>
                     ))}

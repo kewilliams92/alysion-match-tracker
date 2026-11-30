@@ -6,9 +6,11 @@ import SimpleApp from "./components/SimpleApp.jsx";
 import About from "./components/pages/About.jsx";
 import Suggestions from "./components/pages/Suggestions.jsx";
 import { usePath } from "./lib/route.jsx";
-import "@fontsource/agdasima/400.css";
-import "@fontsource/agdasima/700.css";
-import "@fontsource/share-tech/400.css";
+import "@fontsource/pixelify-sans/500.css";
+import "@fontsource/pixelify-sans/600.css";
+import "@fontsource/pixelify-sans/700.css";
+import "@fontsource/atkinson-hyperlegible/400.css";
+import "@fontsource/atkinson-hyperlegible/700.css";
 import "./index.css";
 
 // set the theme before the first paint so there is no flash

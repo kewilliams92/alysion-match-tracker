@@ -32,11 +32,21 @@ export default function FieldPie({ slices, total, demo = false, autoPin = null, 
     if (e.pointerType === "mouse") toggle(i);
     else { tap.current = { i, x: e.clientX, y: e.clientY }; setHover(i); }
   };
-  // a finger counts as a tap only if it didn't move (moving means scrolling the page)
-  const release = (i) => (e) => {
+  // a finger counts as a tap only if it didn't move (moving means scrolling the page).
+  // Tapping a slice that's already highlighted jumps to that deck's row (with its record) in the list below.
+  const release = (i, onPie = false) => (e) => {
     if (e.pointerType === "mouse") return;
     const t = tap.current; tap.current = null; setHover(null);
-    if (t && t.i === i && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10) toggle(i);
+    if (!t || t.i !== i || Math.hypot(e.clientX - t.x, e.clientY - t.y) >= 10) return;
+    if (onPie && pin === i) { goToRow(i); return; }
+    toggle(i);
+  };
+  const goToRow = (i) => {
+    const row = ref.current?.querySelector(`li[data-row="${i}"]`);
+    if (!row) return;
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    row.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+    row.animate?.([{ boxShadow: "0 0 0 2px var(--solid)" }, { boxShadow: "0 0 0 2px transparent" }], { duration: 1400, easing: "ease-out" });
   };
   const cancel = () => { tap.current = null; setHover(null); };
   // clicking anywhere that isn't a slice, label or deck row clears the pin; so does Escape
@@ -154,7 +164,7 @@ export default function FieldPie({ slices, total, demo = false, autoPin = null, 
                 onPointerEnter={() => setHover(s.i)}
                 onPointerLeave={() => setHover(null)}
                 onPointerDown={press(s.i)}
-                onPointerUp={release(s.i)}
+                onPointerUp={release(s.i, true)}
                 onPointerCancel={cancel}
                 style={{ cursor: "pointer" }}
               >
@@ -189,7 +199,7 @@ export default function FieldPie({ slices, total, demo = false, autoPin = null, 
             return (
               <motion.g key={s.d} initial={{ opacity: 0 }} animate={{ opacity: dim ? 0.4 : 1 }} transition={{ delay: hot == null ? 0.35 + 0.06 * k : 0, duration: 0.3 }}
                 data-slice onPointerEnter={() => setHover(l.i)} onPointerLeave={() => setHover(null)}
-                onPointerDown={press(l.i)} onPointerUp={release(l.i)} onPointerCancel={cancel} style={{ cursor: "pointer" }}>
+                onPointerDown={press(l.i)} onPointerUp={release(l.i, true)} onPointerCancel={cancel} style={{ cursor: "pointer" }}>
                 <polyline points={`${l.ax},${l.ay} ${l.ex},${l.y} ${lx},${l.y}`} fill="none" stroke={s.line || s.color} strokeWidth={on ? 2.5 : 1.5} strokeLinejoin="round" />
                 <circle cx={l.ax} cy={l.ay} r="3" fill={s.line || s.color} stroke="var(--card)" strokeWidth="1.5" />
                 <text x={lx + dir * 6} y={l.y - l.h / 2 + 13} textAnchor={l.right ? "start" : "end"} fontSize="13" fontWeight={on ? 700 : 600} fill="var(--ink)">
@@ -206,7 +216,7 @@ export default function FieldPie({ slices, total, demo = false, autoPin = null, 
         <ul className={side ? "m-0 flex flex-1 list-none flex-col gap-y-0.5 overflow-y-auto p-0 text-sm [scrollbar-width:thin] [&>li:first-child]:mt-auto [&>li:last-child]:mb-auto" : `m-0 mt-3 grid list-none gap-x-4 gap-y-1 p-0 text-sm ${W >= 460 ? "grid-cols-2" : ""}`}
           style={side ? { maxHeight: geo.bot - geo.top } : undefined}>
           {geo.slices.map((s) => (
-            <li key={s.d} className={`grid ${side ? "min-h-[31px] shrink-0 grid-cols-[26px_1fr_auto] py-0.5!" : "min-h-[42px] grid-cols-[30px_1fr_auto]"} items-center gap-2 rounded-lg px-1.5 py-1 ${hot === s.i ? "bg-bg" : ""}`}
+            <li key={s.d} data-row={s.i} className={`grid ${side ? "min-h-[31px] shrink-0 grid-cols-[26px_1fr_auto] py-0.5!" : "min-h-[42px] grid-cols-[30px_1fr_auto]"} items-center gap-2 rounded-lg px-1.5 py-1 ${hot === s.i ? "bg-bg" : ""}`}
               data-slice onPointerEnter={() => setHover(s.i)} onPointerLeave={() => setHover(null)}
               onPointerDown={press(s.i)} onPointerUp={release(s.i)} onPointerCancel={cancel}>
               <DeckAvatar deck={s.d} color={s.color} other={s.other} size={side ? 26 : 30} />

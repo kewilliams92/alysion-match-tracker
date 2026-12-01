@@ -23,6 +23,7 @@ import { useTheme, ThemeSwitch } from "./simple/Theme.jsx";
 import { navigate } from "../lib/route.jsx";
 import { playerInfo } from "../lib/identity.js";
 import { DeleteAccountDialog } from "./simple/DeleteAccount.jsx";
+import BackToTop from "./simple/BackToTop.jsx";
 import { DeckAvatar } from "./FieldPie.jsx";
 import LogBox from "./simple/LogBox.jsx";
 import NumbersCard from "./simple/NumbersCard.jsx";
@@ -316,6 +317,7 @@ export default function SimpleApp({ user }) {
         initial={{ deck: fDeck, season: filters.fSeason, rank: fRank }} name={name} avatar={avatar} />
       <EditDialog game={editing} other={other} onClose={closeEdit} onSave={onEdit} />
       <DeleteAccountDialog open={deleting} onClose={() => setDeleting(false)} userId={user.id} games={games} seasonOf={seasonOf} />
+      <BackToTop hidden={tour != null || !!editing || deleting || sharing} />
       <Toast toast={toast} onUndo={() => toast?.undo?.()} />
       {tour != null && <Tour step={tour} setStep={setTour} onEnd={endTour} mobile={!desk} setView={tourView} />}
     </div>

@@ -321,12 +321,18 @@ export async function drawShareCard(canvas, d) {
   y += 200;
   ctx.fillStyle = T.fg; font(ctx, 700, d.format === "portrait" ? 196 : 156, "Num"); ctx.fillText(st.rate, P - 8, y);
   const rw = ctx.measureText(st.rate).width;
-  // beside the big number: "win rate", the record (wins–losses) in large type, then the game count
+  // beside the big number: "win rate", then the record as 13W 3L (letters smaller and softer than the numbers)
   const bx = P + rw + 22, bw = (d.format === "portrait" ? W - P : P + colW) - bx, por = d.format === "portrait";
-  font(ctx, 700, 30); ctx.fillStyle = T.fg; ctx.fillText("win rate", bx, y - (por ? 120 : 100));
-  const rec = `${st.w}–${st.l}`;
-  fitFont(ctx, rec, 700, por ? 68 : 56, "Num", bw, 36); ctx.fillStyle = T.fg; ctx.fillText(rec, bx, y - (por ? 44 : 38));
-  font(ctx, 500, 24); ctx.fillStyle = T.soft; ctx.fillText(`record, ${st.n} game${st.n === 1 ? "" : "s"}`, bx, y - 4);
+  font(ctx, 700, 30); ctx.fillStyle = T.fg; ctx.fillText("win rate", bx, y - (por ? 96 : 80));
+  const parts = [[String(st.w), "W"], [String(st.l), "L"]];
+  let big = por ? 68 : 56;
+  const measure = (b) => { let wsum = 0; parts.forEach(([n, l], k) => { font(ctx, 700, b, "Num"); wsum += ctx.measureText(n).width; font(ctx, 700, b * 0.6, "Num"); wsum += ctx.measureText(l).width + 4 + (k ? 0 : b * 0.42); }); return wsum; };
+  while (big > 34 && measure(big) > bw) big -= 2;
+  let rx = bx;
+  parts.forEach(([n, l], k) => {
+    font(ctx, 700, big, "Num"); ctx.fillStyle = T.fg; ctx.fillText(n, rx, y - 6); rx += ctx.measureText(n).width + 4;
+    font(ctx, 700, big * 0.6, "Num"); ctx.fillStyle = T.soft; ctx.fillText(l, rx, y - 6); rx += ctx.measureText(l).width + (k ? 0 : big * 0.42);
+  });
 
   // same as the site: last 10 games (once there are more than 10), going 1st, going 2nd, and best win streak if they want it
   y += 46;

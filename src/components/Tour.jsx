@@ -116,11 +116,11 @@ export default function Tour({ step, setStep, onEnd, mobile, setView }) {
             <motion.rect initial={false} animate={{ x: h.x, y: h.y, width: h.w, height: h.h }} transition={holeSpring} rx="20" fill="#000" />
           </mask>
         </defs>
-        <rect width="100%" height="100%" fill="rgba(4,8,26,.74)" mask="url(#tourHole)" />
+        <rect width="100%" height="100%" fill="rgba(14,13,11,.74)" mask="url(#tourHole)" />
         {!s.center && hole && (
           <motion.rect initial={false} animate={{ x: h.x, y: h.y, width: h.w, height: h.h, opacity: [0.55, 1, 0.55] }}
             transition={{ ...holeSpring, opacity: { duration: 1.8, repeat: Infinity, ease: "easeInOut" } }}
-            rx="20" fill="none" stroke="var(--accent)" strokeWidth="3" style={{ filter: "drop-shadow(0 0 10px rgba(255,106,19,.7))" }} />
+            rx="20" fill="none" stroke="var(--accent)" strokeWidth="3" style={{ filter: "drop-shadow(0 0 10px rgba(241,237,228,.55))" }} />
         )}
       </svg>
 
@@ -135,7 +135,7 @@ export default function Tour({ step, setStep, onEnd, mobile, setView }) {
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
             {mobile && <p className="m-0 mb-1.5 text-xs text-mute">Sample games for the tour. Nothing here is saved.</p>}
-            {!s.center && <p className="m-0 mb-1 font-display text-[15px] font-bold text-[#ff9a5a]">Step {step} of {counted}</p>}
+            {!s.center && <p className="m-0 mb-1 font-display text-[15px] font-bold text-tertiary">Step {step} of {counted}</p>}
             <h2 id="tourTitle" className="mb-2 text-[26px]">{s.title}</h2>
             <p id="tourBody" className="m-0 text-[15px] leading-relaxed text-ink/90">{s.body}</p>
           </motion.div>
@@ -148,7 +148,7 @@ export default function Tour({ step, setStep, onEnd, mobile, setView }) {
           {last && <span className="mr-auto" />}
           {step > 0 && <button type="button" className="btn-ghost" onClick={back}>Back</button>}
           <motion.button ref={nextRef} type="button" whileTap={{ scale: 0.96 }} onClick={next}
-            className="min-h-11 cursor-pointer rounded-xl border-0 bg-accent px-5 text-[15px] font-semibold text-white">
+            className="min-h-11 cursor-pointer rounded-xl border-0 bg-[var(--solid)] px-5 text-[15px] font-semibold text-[var(--on-solid)]">
             {step === 0 ? "Start the tour" : last ? "Log your first game" : "Next"}
           </motion.button>
         </div>

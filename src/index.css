@@ -46,7 +46,7 @@
 .dark-mode .bg-brand-solid, .dark-mode .bg-brand-solid [data-icon] { color: var(--on-solid); }
 
 /* VOICE: a quick, confident game tool — tap, save, back to the ladder.
-   IDEA: a digivice scoreboard: cobalt housing, a lit screen, two big result buttons.
+   IDEA: a digivice scoreboard: charcoal housing, a lit screen, two big result buttons.
    THE ONE BOLD THING: the "What you're facing" pie, where every slice is the boss Digimon you keep running into.
    TYPE: Pixelify Sans (Digivice-screen pixels) for titles, buttons, tabs and labels;
    Atkinson Hyperlegible for text and every number, so figures are always easy to read. Self-hosted via Fontsource. */
@@ -57,18 +57,18 @@
   --ink: var(--color-text-primary);
   --mute: var(--color-text-tertiary);
   --line: var(--color-border-secondary);
-  --cobalt: #2148d6;
+  --cobalt: var(--solid);   /* retired: was the old blue */
   --cob2: var(--solid);
-  --accent: #ff6a13;
+  --accent: var(--solid);   /* retired: was the old orange; focus rings and highlights now use the button colour */
   --win: light-dark(#0e8a4f, #3ad38a);
   --loss: light-dark(#c8283a, #ff6b7a);
   --winbg: light-dark(#e3f6ec, #123a2a);
   --lossbg: light-dark(#fde8ea, #3d1620);
-  --grid: light-dark(#e6eaf5, #1e2b5a);
+  --grid: light-dark(#ebe7de, #2a2722);
   /* validated categorical slots (light / dark) */
   --s1: light-dark(#257de0, #338ced); --s2: light-dark(#f47230, #e76624); --s3: light-dark(#00b894, #00a888);
   --s4: light-dark(#f2a600, #d28e05); --s5: light-dark(#ee7fac, #e24d8b); --s6: light-dark(#008a17, #0aac23);
-  --s7: light-dark(#6a4ce2, #9887ef); --sOther: light-dark(#b9c0d6, #3f4a78);
+  --s7: light-dark(#6a4ce2, #9887ef); --sOther: light-dark(#c9c3b6, #4a453d);
   /* card colours, for pie slices of decks in the list */
   --dRed: #e8383d; --dBlue: #1f7ae0; --dYellow: #f2c200; --dGreen: #12a356;
   --dBlack: light-dark(#1f1f26, #5c6273); --dPurple: #8a4fd6; --dMulti: #ffffff;
@@ -114,9 +114,9 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
 
 @layer components {
   .wrap { width: 100%; max-width: 1720px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 40px); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; box-shadow: 0 14px 34px -22px rgba(10, 17, 48, .55); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; box-shadow: 0 14px 34px -22px rgba(20, 18, 14, .45); }
   .card > h2 { font-size: 27px; margin-bottom: 14px; }
-  .log-card { border: 2px solid var(--cob2); box-shadow: 0 0 0 4px light-dark(rgba(33, 72, 214, .10), rgba(86, 119, 255, .16)), 0 22px 44px -22px light-dark(rgba(33, 72, 214, .55), rgba(86, 119, 255, .5)); }
+  .log-card { border: 2px solid var(--cob2); box-shadow: 0 0 0 4px light-dark(rgba(31, 29, 26, .06), rgba(241, 237, 228, .08)), 0 22px 44px -22px rgba(20, 18, 14, .45); }
   .log-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--accent); }
   .lbl { display: block; font-size: 14px; font-weight: 600; color: var(--mute); margin: 14px 0 6px; }
   .field { width: 100%; font: 16px var(--font-sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; min-height: 46px; }

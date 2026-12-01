@@ -57,7 +57,7 @@ export default function ShareDialog({ open, onClose, games, seasons, seasonOf, i
       await preloadShare(slices, showName ? avatar : null);
       if (n !== drawN.current || !canvasRef.current) return;
       const off = document.createElement("canvas");
-      await drawShareCard(off, { format, name, avatarImg: showName ? await loadImg(avatar) : null, showName, showStreak, subject, context, list, slices, decks: nd });
+      await drawShareCard(off, { format, name, avatarImg: showName ? await loadImg(avatar) : null, showName, showStreak, theme: document.documentElement.classList.contains("dark-mode") ? "dark" : "light", subject, context, list, slices, decks: nd });
       if (n !== drawN.current || !canvasRef.current) return;
       const c = canvasRef.current; c.width = off.width; c.height = off.height; c.getContext("2d").drawImage(off, 0, 0);
       setBusy(false);
@@ -98,7 +98,7 @@ export default function ShareDialog({ open, onClose, games, seasons, seasonOf, i
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-[rgba(8,12,30,.6)] p-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        <motion.div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-[rgba(14,13,11,.6)] p-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
           <motion.div ref={panel} role="dialog" aria-modal="true" aria-labelledby="shh"
             className="my-4 grid w-[min(1060px,100%)] gap-6 rounded-[24px] bg-card p-5 text-ink shadow-[0_24px_70px_rgba(0,0,0,.45)] md:grid-cols-[minmax(0,1fr)_300px] md:p-6"
@@ -123,17 +123,17 @@ export default function ShareDialog({ open, onClose, games, seasons, seasonOf, i
               <span className="lbl">Shape</span>
               <Seg value={format} onChange={setFormat} label="Image shape" layoutId="shFmt" options={Object.entries(FORMATS).map(([k, f]) => { const [name, ratio] = f.label.split(" "); return [k, <>{name} <span className="font-num">{ratio}</span></>]; })} />
               <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm">
-                <input type="checkbox" className="h-5 w-5 accent-[var(--cob2)]" checked={showStreak} onChange={(e) => setShowStreak(e.target.checked)} />
+                <input type="checkbox" className="h-5 w-5 accent-[var(--solid)]" checked={showStreak} onChange={(e) => setShowStreak(e.target.checked)} />
                 Show my best win streak
               </label>
               <label className="mt-2.5 flex cursor-pointer items-center gap-2.5 text-sm">
-                <input type="checkbox" className="h-5 w-5 accent-[var(--cob2)]" checked={showName} onChange={(e) => setShowName(e.target.checked)} />
+                <input type="checkbox" className="h-5 w-5 accent-[var(--solid)]" checked={showName} onChange={(e) => setShowName(e.target.checked)} />
                 Show my Discord name and picture
               </label>
               <p className="hint mb-0 mt-3">{plural(list.length, "game")} in this image.</p>
               <div className="mt-auto grid gap-2 pt-5">
                 <motion.button type="button" whileTap={{ scale: 0.97 }} disabled={!list.length || busy} onClick={download}
-                  className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-accent px-4 text-[16px] font-semibold text-white shadow-[0_10px_22px_-12px_var(--accent)] disabled:cursor-not-allowed disabled:opacity-50">
+                  className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-[var(--solid)] px-4 text-[16px] font-semibold text-[var(--on-solid)] shadow-[0_10px_22px_-12px_rgba(20,18,14,.5)] disabled:cursor-not-allowed disabled:opacity-50">
                   <IcDownload /> Download image
                 </motion.button>
                 <div className="grid grid-cols-2 gap-2">

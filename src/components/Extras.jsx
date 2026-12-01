@@ -83,7 +83,7 @@ export function Toast({ toast, onUndo }) {
           <motion.div key={toast.k} className="pointer-events-auto flex max-w-full items-center gap-3.5 rounded-2xl bg-ink px-3.5 py-3 text-[15px] text-card shadow-[0_10px_30px_rgba(0,0,0,.3)]"
             initial={{ opacity: 0, y: 30, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.97 }} transition={{ type: "spring", stiffness: 420, damping: 30 }}>
             <span>{toast.msg}</span>
-            {toast.undo && <button type="button" className="min-h-9 cursor-pointer border-0 bg-transparent font-bold text-accent" onClick={onUndo}>Undo</button>}
+            {toast.undo && <button type="button" className="min-h-9 cursor-pointer border-0 bg-transparent font-bold text-card underline underline-offset-2" onClick={onUndo}>Undo</button>}
           </motion.div>
         )}
       </AnimatePresence>

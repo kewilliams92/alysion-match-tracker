@@ -12,8 +12,24 @@ export const SHARE_OTHER = "#b9c0d6";
 // card colours for decks in the list (the image sits on white, so Black stays dark)
 const HUE_HEX = { Red: "#e8383d", Blue: "#1f7ae0", Yellow: "#f2c200", Green: "#12a356", Black: "#1f1f26", Purple: "#8a4fd6", Multi: "#ffffff" };
 
-const INK = "#0f1733", MUTE = "#5a6488", COBALT = "#2148d6", ACCENT = "#ff6a13";
-const SOFT = "#dbe3ff", SOFTER = "#b9c6f7", WIN = "#19b56a", LOSS = "#e8475a";
+// The card matches the site: warm charcoal in dark mode, off-white in light mode.
+// The "Opponents faced" panel stays light in both, so Black decks and card art read clearly.
+const THEMES = {
+  dark: {
+    bg0: "#26231f", bg1: "#141310", glow: "rgba(241,237,228,.09)", grid: "rgba(241,237,228,.035)",
+    fg: "#f1ede4", soft: "#c9c2b4", softer: "#9a9283", tile: "rgba(241,237,228,.06)", tileLine: "rgba(241,237,228,.11)",
+    markBg: "#f1ede4", markFg: "#1f1d1a", markLine: null, avatarBg: "#5f5950", avatarRing: "rgba(241,237,228,.7)",
+    panel: "#f7f5f0",
+  },
+  light: {
+    bg0: "#f6f3ec", bg1: "#e6e0d3", glow: "rgba(255,255,255,.7)", grid: "rgba(31,29,26,.035)",
+    fg: "#1f1d1a", soft: "#5f5950", softer: "#7a7366", tile: "rgba(255,255,255,.55)", tileLine: "rgba(31,29,26,.10)",
+    markBg: "#fbfaf7", markFg: "#1f1d1a", markLine: "#d6d0c4", avatarBg: "#5f5950", avatarRing: "rgba(31,29,26,.18)",
+    panel: "#ffffff",
+  },
+};
+let T = THEMES.dark;
+const INK = "#1f1d1a", MUTE = "#6b645a", MULTI_LINE = "#d6d0c4";
 
 const imgCache = new Map();
 export function loadImg(url) {
@@ -93,46 +109,48 @@ export async function preloadShare(slices, avatar) {
 
 function background(ctx, W, H) {
   const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, "#2a52e6"); g.addColorStop(1, "#1631a6");
+  g.addColorStop(0, T.bg0); g.addColorStop(1, T.bg1);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const r = ctx.createRadialGradient(W * 0.9, -H * 0.1, 0, W * 0.9, -H * 0.1, W * 0.9);
-  r.addColorStop(0, "rgba(255,255,255,.22)"); r.addColorStop(1, "rgba(255,255,255,0)");
+  r.addColorStop(0, T.glow); r.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = "rgba(255,255,255,.055)"; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = T.grid; ctx.lineWidth = 1.5;
   for (let x = 0; x < W; x += 36) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
   for (let y = 0; y < H; y += 36) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
 }
+// the same "A" tile as the site header
 function mark(ctx, x, y, s) {
-  ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.roundRect(x, y, s, s, s * 0.24); ctx.fill();
-  ctx.strokeStyle = ACCENT; ctx.lineWidth = s * 0.12; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.beginPath(); ctx.moveTo(x + s * 0.28, y + s * 0.53); ctx.lineTo(x + s * 0.43, y + s * 0.68); ctx.lineTo(x + s * 0.73, y + s * 0.34); ctx.stroke();
+  ctx.fillStyle = T.markBg; ctx.beginPath(); ctx.roundRect(x, y, s, s, s * 0.22); ctx.fill();
+  if (T.markLine) { ctx.strokeStyle = T.markLine; ctx.lineWidth = 2; ctx.stroke(); }
+  font(ctx, 700, s * 0.62, "Chakra"); ctx.fillStyle = T.markFg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("A", x + s / 2, y + s / 2 + s * 0.03);
 }
 function avatarCircle(ctx, img, name, x, y, d) {
   ctx.save(); ctx.beginPath(); ctx.arc(x + d / 2, y + d / 2, d / 2, 0, TAU); ctx.clip();
   if (img) ctx.drawImage(img, x, y, d, d);
-  else { ctx.fillStyle = "#4a6dff"; ctx.fillRect(x, y, d, d); font(ctx, 700, d * 0.42, "Chakra"); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText((name || "?").slice(0, 1).toUpperCase(), x + d / 2, y + d / 2 + 2); }
+  else { ctx.fillStyle = T.avatarBg; ctx.fillRect(x, y, d, d); font(ctx, 700, d * 0.42, "Chakra"); ctx.fillStyle = "#f1ede4"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText((name || "?").slice(0, 1).toUpperCase(), x + d / 2, y + d / 2 + 2); }
   ctx.restore();
-  ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + d / 2, y + d / 2, d / 2, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = T.avatarRing; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + d / 2, y + d / 2, d / 2, 0, TAU); ctx.stroke();
 }
 function header(ctx, d, x, y, rightEdge) {
   mark(ctx, x, y, 52);
-  font(ctx, 600, 28, "Chakra"); ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  font(ctx, 600, 28, "Chakra"); ctx.fillStyle = T.fg; ctx.textAlign = "left"; ctx.textBaseline = "middle";
   ctx.fillText("Alysion Match Tracker", x + 70, y + 27);
   if (d.showName && d.name) {
     const av = 56; font(ctx, 600, 26); const nameW = Math.min(ctx.measureText(d.name).width, 320);
     const ax = rightEdge - av; avatarCircle(ctx, d.avatarImg, d.name, ax, y - 2, av);
-    ctx.textAlign = "right"; ctx.fillStyle = "#fff";
+    ctx.textAlign = "right"; ctx.fillStyle = T.fg;
     let nm = d.name; while (ctx.measureText(nm).width > 320 && nm.length > 2) nm = nm.slice(0, -1);
     ctx.fillText(nm === d.name ? nm : nm + "…", ax - 16, y + 26);
     void nameW;
   }
 }
 function tile(ctx, x, y, w, h, value, label) {
-  ctx.fillStyle = "rgba(255,255,255,.11)"; ctx.beginPath(); ctx.roundRect(x, y, w, h, 24); ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#fff";
+  ctx.fillStyle = T.tile; ctx.beginPath(); ctx.roundRect(x, y, w, h, 24); ctx.fill();
+  ctx.strokeStyle = T.tileLine; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = T.fg;
   fitFont(ctx, value, 700, 50, "Num", w - 48, 28); ctx.fillText(value, x + 24, y + h * 0.52);
-  fitFont(ctx, label, 500, 22, "Inter", w - 40, 15); ctx.fillStyle = SOFT; ctx.fillText(label, x + 24, y + h * 0.82);
+  fitFont(ctx, label, 500, 22, "Inter", w - 40, 15); ctx.fillStyle = T.soft; ctx.fillText(label, x + 24, y + h * 0.82);
 }
 // One slice of the pie, drawn centred on 0,0 (caller translates)
 function drawSlice(ctx, s, R, rt, panel) {
@@ -163,7 +181,7 @@ function drawSlice(ctx, s, R, rt, panel) {
   ctx.fillStyle = gr; ctx.fill(p);
   ctx.fillStyle = s.color; ctx.fill(new Path2D(sector(R - rt, R, s.a0, s.a1)));
   ctx.restore();
-  if (s.multi) { ctx.strokeStyle = "#c9d0e4"; ctx.lineWidth = 1.5; ctx.stroke(new Path2D(sector(R - rt, R + 0.5, s.a0, s.a1))); }
+  if (s.multi) { ctx.strokeStyle = MULTI_LINE; ctx.lineWidth = 1.5; ctx.stroke(new Path2D(sector(R - rt, R + 0.5, s.a0, s.a1))); }
   ctx.strokeStyle = panel; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.stroke(p);
 }
 function layoutSlices(slices, total, R, rt) {
@@ -195,7 +213,7 @@ async function pieWithLabels(ctx, slices, total, box) {
   const cx = x + w / 2, cy = y + h / 2;
   const sl = layoutSlices(slices, total, R, rt); await attachImages(sl);
   ctx.save(); ctx.translate(cx, cy);
-  for (const s of sl) drawSlice(ctx, s, R, rt, "#ffffff");
+  for (const s of sl) drawSlice(ctx, s, R, rt, T.panel);
   font(ctx, 600, 23);
   const labels = sl.map((s) => {
     const right = Math.cos(s.mid) >= 0, lines = s.other ? [s.d] : wrap(ctx, s.d, labelW, 2);
@@ -227,7 +245,7 @@ async function pieWithLegend(ctx, slices, total, box) {
   const R = Math.min(w / 2 - 20, (h - legendH - 30) / 2);
   const cx = x + w / 2, cy = y + R + 4;
   const sl = layoutSlices(slices, total, R, rt); await attachImages(sl);
-  ctx.save(); ctx.translate(cx, cy); for (const s of sl) drawSlice(ctx, s, R, rt, "#ffffff"); ctx.restore();
+  ctx.save(); ctx.translate(cx, cy); for (const s of sl) drawSlice(ctx, s, R, rt, T.panel); ctx.restore();
   const colW = (w - 20) / 2; let ly = cy + R + 34;
   sl.forEach((s, k) => {
     const lx = x + (k % 2) * (colW + 20), yy = ly + Math.floor(k / 2) * 62;
@@ -237,7 +255,7 @@ async function pieWithLegend(ctx, slices, total, box) {
     const im = s.other ? null : headImage(s.d, lx + d / 2, yy + d / 2, d * 1.05);
     if (im && s.imgEl) ctx.drawImage(s.imgEl, im.x, im.y, im.width, im.height);
     ctx.restore(); ctx.strokeStyle = s.color; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(lx + d / 2, yy + d / 2, d / 2 - 2, 0, TAU); ctx.stroke();
-    if (s.multi) { ctx.strokeStyle = "#c9d0e4"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(lx + d / 2, yy + d / 2, d / 2, 0, TAU); ctx.stroke(); }
+    if (s.multi) { ctx.strokeStyle = MULTI_LINE; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(lx + d / 2, yy + d / 2, d / 2, 0, TAU); ctx.stroke(); }
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     font(ctx, 600, 21); ctx.fillStyle = INK; const nm = clip(ctx, s.d, colW - d - 16); ctx.fillText(nm, lx + d + 14, yy + 20);
     font(ctx, 500, 18); ctx.fillStyle = MUTE; ctx.fillText(shareOf(s, total), lx + d + 14, yy + 44);
@@ -254,7 +272,7 @@ async function pieWithList(ctx, slices, total, box, under = false) {
   const R = under ? Math.min(w / 2 - 10, (h - rows * rowH - 24) / 2) : Math.min((w - listW - 36) / 2, h / 2 - 6);
   const cx = under ? x + w / 2 : x + R + 4, cy = under ? y + R : y + h / 2;
   const sl = layoutSlices(slices, total, R, rt); await attachImages(sl);
-  ctx.save(); ctx.translate(cx, cy); for (const s of sl) drawSlice(ctx, s, R, rt, "#ffffff"); ctx.restore();
+  ctx.save(); ctx.translate(cx, cy); for (const s of sl) drawSlice(ctx, s, R, rt, T.panel); ctx.restore();
   const ly0 = under ? y + 2 * R + 24 : y + (h - rowH * n) / 2;
   const fs = Math.max(15, Math.min(21, rowH * 0.48));
   sl.forEach((s, k) => {
@@ -265,7 +283,7 @@ async function pieWithList(ctx, slices, total, box, under = false) {
     const im = headImage(s.d, lx + d / 2, ay + d / 2, d * 1.05);
     if (im && s.imgEl) ctx.drawImage(s.imgEl, im.x, im.y, im.width, im.height);
     ctx.restore(); ctx.strokeStyle = s.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(lx + d / 2, ay + d / 2, d / 2 - 1.5, 0, TAU); ctx.stroke();
-    if (s.multi) { ctx.strokeStyle = "#c9d0e4"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(lx + d / 2, ay + d / 2, d / 2, 0, TAU); ctx.stroke(); }
+    if (s.multi) { ctx.strokeStyle = MULTI_LINE; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(lx + d / 2, ay + d / 2, d / 2, 0, TAU); ctx.stroke(); }
     ctx.textBaseline = "middle"; font(ctx, 500, fs); const p = shareOf(s, total); const pw = ctx.measureText(p).width;
     ctx.textAlign = "right"; ctx.fillStyle = MUTE; ctx.fillText(p, lx + listW, yy + rowH / 2);
     ctx.textAlign = "left"; font(ctx, 600, fs); ctx.fillStyle = INK; ctx.fillText(clip(ctx, s.d, listW - d - 26 - pw), lx + d + 12, yy + rowH / 2);
@@ -278,6 +296,7 @@ export async function drawShareCard(canvas, d) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
   const st = shareStats(d.list);
+  T = THEMES[d.theme] || THEMES.dark;
   background(ctx, W, H);
   const P = d.format === "portrait" ? 72 : 64;
   const colW = d.format === "portrait" ? W - 2 * P : 700;
@@ -286,17 +305,17 @@ export async function drawShareCard(canvas, d) {
   // what this card is about
   // landscape has spare height on the left, so the block sits lower and centred
   let y = P + 118 + (d.format === "landscape" ? (d.showStreak ? 10 : 70) : 0);
-  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#fff";
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = T.fg;
   fitFont(ctx, d.subject, 700, 50, "Chakra", colW, 30); ctx.fillText(d.subject, P, y);
-  y += 44; font(ctx, 500, 26); ctx.fillStyle = SOFTER; ctx.fillText(d.context, P, y);
+  y += 44; font(ctx, 500, 26); ctx.fillStyle = T.soft; ctx.fillText(d.context, P, y);
 
   // the headline number
   y += 200;
-  ctx.fillStyle = "#fff"; font(ctx, 700, d.format === "portrait" ? 196 : 156, "Num"); ctx.fillText(st.rate, P - 8, y);
+  ctx.fillStyle = T.fg; font(ctx, 700, d.format === "portrait" ? 196 : 156, "Num"); ctx.fillText(st.rate, P - 8, y);
   const rw = ctx.measureText(st.rate).width;
-  font(ctx, 600, 30); ctx.fillStyle = "#ffd2b8";
+  font(ctx, 700, 30); ctx.fillStyle = T.fg;
   const lift = d.format === "portrait" ? 92 : 72;
-  ctx.fillText("win rate", P + rw + 18, y - lift); font(ctx, 500, 24); ctx.fillStyle = SOFT; ctx.fillText(`over ${st.n} game${st.n === 1 ? "" : "s"}`, P + rw + 18, y - lift + 36);
+  ctx.fillText("win rate", P + rw + 18, y - lift); font(ctx, 500, 24); ctx.fillStyle = T.soft; ctx.fillText(`over ${st.n} game${st.n === 1 ? "" : "s"}`, P + rw + 18, y - lift + 36);
 
   // record, first, second (and best win streak if they want it)
   y += 46;
@@ -311,7 +330,8 @@ export async function drawShareCard(canvas, d) {
   // opponents faced
   if (d.format === "portrait") {
     const py = y + 44, ph = H - py - 92;
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(P, py, colW, ph, 32); ctx.fill();
+    ctx.fillStyle = T.panel; ctx.beginPath(); ctx.roundRect(P, py, colW, ph, 32); ctx.fill();
+    if (d.theme === "light") { ctx.strokeStyle = T.tileLine; ctx.lineWidth = 1.5; ctx.stroke(); }
     font(ctx, 700, 30, "Chakra"); ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     ctx.fillText("Opponents faced", P + 32, py + 52);
     font(ctx, 500, 22); ctx.fillStyle = MUTE; ctx.textAlign = "right";
@@ -321,7 +341,8 @@ export async function drawShareCard(canvas, d) {
     else await pieWithLabels(ctx, d.slices, st.n, inner);
   } else {
     const px = P + colW + 56, pw = W - px - P, py = P, ph = H - 2 * P;
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 32); ctx.fill();
+    ctx.fillStyle = T.panel; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 32); ctx.fill();
+    if (d.theme === "light") { ctx.strokeStyle = T.tileLine; ctx.lineWidth = 1.5; ctx.stroke(); }
     font(ctx, 700, 30, "Chakra"); ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     ctx.fillText("Opponents faced", px + 32, py + 52);
     font(ctx, 500, 22); ctx.fillStyle = MUTE; ctx.textAlign = "right"; ctx.fillText(`${d.decks} deck${d.decks === 1 ? "" : "s"}`, px + pw - 32, py + 50);
@@ -331,12 +352,11 @@ export async function drawShareCard(canvas, d) {
   }
 
   // footer
-  font(ctx, 500, 22); ctx.fillStyle = SOFTER; ctx.textBaseline = "alphabetic";
+  font(ctx, 500, 22); ctx.fillStyle = T.softer; ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left"; ctx.fillText("alysion-match-tracker.vercel.app  ·  Card art © Bandai, fan project", P, H - P + 22);
   ctx.textAlign = d.format === "portrait" ? "right" : "left";
   const date = new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
   if (d.format === "portrait") ctx.fillText(date, W - P, H - P + 22);
   else { ctx.textAlign = "right"; ctx.fillText(date, W - P, H - P + 22); }
-  void COBALT;
   return canvas;
 }

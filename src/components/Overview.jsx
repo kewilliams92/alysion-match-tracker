@@ -47,7 +47,7 @@ export function LastTen({ list }) {
 const ShareBtn = ({ onShare, n, className = "" }) => (
   <motion.button type="button" data-tour="share" onClick={onShare} disabled={!n} whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}
     title={n ? "Make an image of these results to post" : "Log a game first"}
-    className={`flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border-0 bg-accent px-4 text-[15px] font-semibold whitespace-nowrap text-white shadow-[0_10px_22px_-14px_var(--accent)] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}>
+    className={`flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border-0 bg-[var(--solid)] px-4 text-[15px] font-semibold whitespace-nowrap text-[var(--on-solid)] shadow-[0_10px_22px_-14px_rgba(20,18,14,.5)] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
     Download winrate
   </motion.button>

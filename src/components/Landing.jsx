@@ -49,7 +49,7 @@ export default function Landing() {
       <section className="housing pb-24 pt-12 sm:pt-16">
         <div className="wrap grid max-w-[1280px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
           <div>
-            <motion.p className="m-0 mb-3 text-[15px] font-semibold text-[#9a4a1f] dark:text-[#ffd2b8]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>For Digimon Alysion players</motion.p>
+            <motion.p className="m-0 mb-3 text-[15px] font-semibold text-tertiary" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>For Digimon Alysion players</motion.p>
             <motion.h1 className="text-[clamp(40px,7vw,72px)] tracking-[-0.01em]" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 24 }}>
               Know your matchups.
             </motion.h1>
@@ -83,7 +83,7 @@ export default function Landing() {
         <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {FEATS.map(([h, p, icon]) => (
             <div key={h}>
-              <div className="mb-3 grid h-11 w-11 place-items-center rounded-xl bg-card text-cob2 shadow-[0_8px_20px_-14px_rgba(10,17,48,.6)]" aria-hidden="true">
+              <div className="mb-3 grid h-11 w-11 place-items-center rounded-xl bg-card text-cob2 shadow-[0_8px_20px_-14px_rgba(20,18,14,.5)]" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
               </div>
               <h3 className="mb-1.5 text-lg">{h}</h3>

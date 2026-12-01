@@ -12,17 +12,19 @@ const RESULT = {
 const RANK_ITEMS = [...TIERS.flatMap((r) => stepsFor(r).map((t) => ({ id: `${r} ${t}`, label: `${r} ${t}` }))), { id: "Master", label: "Master" }];
 
 /** Log a game with Untitled UI parts. Same two-tap flow: tap Won or Lost, then tap again to confirm. */
-export default function LogBox({ profile, other, onLog, notify, status, lock, preview, onDeckChange, onRankChange }) {
-  const [myDeck, setMyDeck] = useState(profile.lastMyDeck || "");
-  const [opp, setOpp] = useState("");
-  const [rank, setRank] = useState(profile.lastRank || "");
-  const [order, setOrder] = useState(profile.lastOrder || "1st");
+export default function LogBox({ profile, other, onLog, notify, status, lock, preview, onDeckChange, onRankChange, keep }) {
+  // "keep" lives in the page above, so the choices survive a trip to the details page and back
+  const kept = keep?.current;
+  const [myDeck, setMyDeck] = useState(kept ? kept.myDeck : profile.lastMyDeck || "");
+  const [opp, setOpp] = useState(kept ? kept.opp : "");
+  const [rank, setRank] = useState(kept ? kept.rank : profile.lastRank || "");
+  const [order, setOrder] = useState(kept ? kept.order : profile.lastOrder || "1st");
   const [armed, setArmed] = useState(null);
   const [saving, setSaving] = useState(false);
   const [flash, setFlash] = useState(null);
   const timer = useRef(null);
 
-  const loaded = useRef(false);
+  const loaded = useRef(!!kept?.loaded);
   useEffect(() => {
     if (loaded.current || status !== "ready") return;
     loaded.current = true;
@@ -30,6 +32,7 @@ export default function LogBox({ profile, other, onLog, notify, status, lock, pr
     setRank(profile.lastRank || ""); setOrder(profile.lastOrder || "1st");
   }, [status, profile]);
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => { if (keep) keep.current = { myDeck, opp, rank, order, loaded: loaded.current }; }, [keep, myDeck, opp, rank, order, status]);
 
   async function tap(r) {
     if (saving) return;

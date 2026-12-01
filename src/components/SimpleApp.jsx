@@ -53,6 +53,7 @@ export default function SimpleApp({ user }) {
   const [filters, setFilters] = useState({ fDeck: ALL, fRank: RALL, fSeason: SCUR });
   // the deck picked in Log a game: the stats follow it, even before its first game
   const [picked, setPicked] = useState("");
+  const logKeep = useRef(null); // Log a game choices, kept while switching pages
   const onDeckChange = useCallback((d) => { setPicked(d || ""); setFilters((f) => ({ ...f, fDeck: d || ALL })); }, []);
   // same for the rank: "Gold III" in Log a game shows your Gold stats
   const [pickedTier, setPickedTier] = useState("");
@@ -259,7 +260,7 @@ export default function SimpleApp({ user }) {
               {filtersEl}
             </div>
             <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
-              <LogBox onDeckChange={onDeckChange} onRankChange={onRankChange} profile={profile} other={other} onLog={onLog} notify={notify} status={status} lock={tour != null ? null : lock} preview={tour != null ? SAMPLE_LOG : null} />
+              <LogBox keep={logKeep} onDeckChange={onDeckChange} onRankChange={onRankChange} profile={profile} other={other} onLog={onLog} notify={notify} status={status} lock={tour != null ? null : lock} preview={tour != null ? SAMPLE_LOG : null} />
               <NumbersCard list={list} onShare={() => setSharing(true)} />
             </div>
             {/* the way into the details page */}

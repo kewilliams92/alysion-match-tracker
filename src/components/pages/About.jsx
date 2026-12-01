@@ -23,7 +23,7 @@ export default function About({ user }) {
         <P>Once you've played a matchup 10 times, it's marked Winning, Even or Losing, because a few games can go either way on luck. These describe your own results, which depend on how you play as well as the matchup, so each one is compared with how you usually do with that deck. Download winrate turns your results into an image you can post.</P>
 
         <H2>Your games stay yours</H2>
-        <P>You sign in with Discord or Google. Your games are private to your account, and you can download all of them as a spreadsheet whenever you like. The tracker doesn't connect to the Digimon Alysion app or read anything from your game account: every result is entered by the player who played it. The <a href="/privacy.html" className="font-semibold text-primary underline underline-offset-2">privacy policy</a> has the details.</P>
+        <P>You sign in with Discord, which shares only your username and picture. The tracker never collects your email. Your games are private to your account, you can download all of them as a spreadsheet whenever you like, and you can delete your account from the account menu at any time. The tracker doesn't connect to the Digimon Alysion app or read anything from your game account: every result is entered by the player who played it. The <a href="/privacy.html" className="font-semibold text-primary underline underline-offset-2">privacy policy</a> has the details.</P>
 
         <H2>Who makes it</H2>
         <P>Alysion Match Tracker is an independent fan project, built and run by a Digimon Alysion player. It's free and has no ads. It isn't made by, endorsed by or affiliated with Bandai.</P>

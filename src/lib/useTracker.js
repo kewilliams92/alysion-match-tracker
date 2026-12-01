@@ -131,7 +131,7 @@ function useDemoTracker() {
   // demo.html?seed starts with the sample games and no tour (used for layout previews)
   const seeded = typeof location !== "undefined" && new URLSearchParams(location.search).has("seed");
   const [games, setGames] = useState(() => (seeded ? SAMPLE_GAMES.map((g) => ({ ...g, id: "demo-s" + g.id })) : []));
-  const [profile, setProfile] = useState({ ...EMPTY_PROFILE, tourSeen: seeded, lastMyDeck: seeded ? SAMPLE_LOG.myDeck : "" });
+  const [profile, setProfile] = useState({ ...EMPTY_PROFILE, playerId: "AMT-DEMO42", tourSeen: seeded, lastMyDeck: seeded ? SAMPLE_LOG.myDeck : "" });
   const set = (f) => setProfile((p) => ({ ...p, ...f(p) }));
   const log = useCallback(async (g) => {
     const saved = { ...g, id: "demo-" + ++demoId };

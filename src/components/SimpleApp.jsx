@@ -18,10 +18,11 @@ import { Avatar } from "@/components/base/avatar/avatar";
 import { Dropdown } from "@/components/base/dropdown/dropdown";
 import { Tabs, TabList, Tab, TabPanel } from "@/components/application/tabs/tabs";
 import { Button as AriaButton } from "react-aria-components";
-import { LogOut01, Compass03, ArrowLeft, ArrowRight, Lightbulb02, InfoCircle, XClose } from "@untitledui/icons";
+import { LogOut01, Compass03, ArrowLeft, ArrowRight, Lightbulb02, InfoCircle, XClose, Trash01 } from "@untitledui/icons";
 import { useTheme, ThemeSwitch } from "./simple/Theme.jsx";
 import { navigate } from "../lib/route.jsx";
-import { signInInfo, providerName } from "../lib/signins.js";
+import { playerInfo } from "../lib/identity.js";
+import { DeleteAccountDialog } from "./simple/DeleteAccount.jsx";
 import { DeckAvatar } from "./FieldPie.jsx";
 import LogBox from "./simple/LogBox.jsx";
 import NumbersCard from "./simple/NumbersCard.jsx";
@@ -180,20 +181,10 @@ export default function SimpleApp({ user }) {
   };
 
   const emptyText = `No games logged${fDeck === ALL && fRank === RALL ? (filters.fSeason === SCUR && seasons.length ? " this season" : "") : " for this filter"} yet. Log your first game and your matchups appear here.`;
-  // sign-in methods: fresh from the server, since a new method may have just been connected
-  const [authUser, setAuthUser] = useState(user);
-  useEffect(() => { if (!user.demo) sb.auth.getUser().then(({ data }) => { if (data?.user) setAuthUser(data.user); }); }, [user]);
-  const signin = signInInfo(authUser);
-  const [linkNote, setLinkNote] = useState(false);
-  useEffect(() => {
-    if (!signin?.justLinked) return;
-    const k = "amt-linked-" + signin.key;
-    try { if (localStorage.getItem(k)) return; localStorage.setItem(k, "1"); } catch { /* storage off: show it anyway */ }
-    setLinkNote(true);
-  }, [signin?.justLinked, signin?.key]);
-  const meta = user.user_metadata || {};
-  const name = profile.displayName || meta.full_name || meta.name || meta.user_name || user.email || "you";
-  const avatar = meta.avatar_url && /^https:\/\//.test(meta.avatar_url) ? meta.avatar_url : null;
+  const { name, avatar } = playerInfo(user, profile);
+  const [deleting, setDeleting] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copyId = async () => { try { await navigator.clipboard.writeText(profile.playerId); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ } };
 
 
   const first = String(name).split(/\s+/)[0];
@@ -225,12 +216,20 @@ export default function SimpleApp({ user }) {
               </AriaButton>
               <Dropdown.Popover className="w-60">
                 <div className="border-b border-secondary px-4 py-3 text-sm"><b className="block text-primary">{name}</b><span className="text-tertiary">{user.demo ? "Demo: nothing is saved" : "Your games are private to you"}</span>
-                  {signin && <span className="mt-1.5 block text-tertiary">Signed in with <b className="text-secondary">{providerName(signin.current)}</b>{signin.others.length > 0 && <><br />{signin.others.map(providerName).join(" and ")} also connected</>}</span>}</div>
-                <Dropdown.Menu onAction={(k) => { if (k === "tour") startTour(); if (k === "out") sb.auth.signOut(); if (k === "about") navigate("/about"); if (k === "ideas") navigate("/suggestions"); }} disabledKeys={user.demo ? ["out"] : []}>
+                  {profile.playerId && (
+                    <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg bg-secondary px-2.5 py-1.5">
+                      <span className="min-w-0"><span className="block text-xs text-tertiary">Player ID</span><b className="font-num text-[15px] tracking-wide text-primary">{profile.playerId}</b></span>
+                      <AriaButton onPress={copyId} className="cursor-pointer rounded-md px-2 py-1 text-xs font-semibold text-secondary outline-focus-ring hover:bg-primary hover:text-primary focus-visible:outline-2">{copied ? "Copied" : "Copy"}</AriaButton>
+                    </div>
+                  )}
+                  {profile.playerId && <span className="mt-1.5 block text-xs text-tertiary">Quote it if you message me about your account.</span>}
+                </div>
+                <Dropdown.Menu onAction={(k) => { if (k === "tour") startTour(); if (k === "out") sb.auth.signOut(); if (k === "about") navigate("/about"); if (k === "ideas") navigate("/suggestions"); if (k === "delete") setDeleting(true); }} disabledKeys={user.demo ? ["out", "delete"] : []}>
                   <Dropdown.Item id="tour" icon={Compass03} label="Take the tour" />
                   <Dropdown.Item id="about" icon={InfoCircle} label="About" />
                   <Dropdown.Item id="ideas" icon={Lightbulb02} label="Suggestions" />
                   <Dropdown.Item id="out" icon={LogOut01} label={user.demo ? "Log out (off in the demo)" : "Log out"} />
+                  <Dropdown.Item id="delete" icon={Trash01} label="Delete my account" className="text-error-primary" />
                 </Dropdown.Menu>
               </Dropdown.Popover>
             </Dropdown.Root>
@@ -239,15 +238,6 @@ export default function SimpleApp({ user }) {
       </header>
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 md:px-8 md:py-8">
-        {linkNote && signin && (
-          <div role="status" className="mb-6 flex items-start gap-3 rounded-xl bg-primary px-4 py-3.5 shadow-xs ring-1 ring-secondary">
-            <InfoCircle className="mt-0.5 size-5 shrink-0 text-fg-brand-primary" aria-hidden="true" />
-            <p className="m-0 flex-1 text-[15px] text-secondary">
-              You signed in with <b className="text-primary">{providerName(signin.current)}</b>. It uses the same email as your {signin.others.map(providerName).join(" and ")} sign-in, so you're in your existing account and all your games are here. You can sign in with either one from now on.
-            </p>
-            <button type="button" aria-label="Dismiss" onClick={() => setLinkNote(false)} className="-m-1 cursor-pointer rounded-md border-0 bg-transparent p-1 text-fg-quaternary hover:text-fg-secondary"><XClose className="size-5" /></button>
-          </div>
-        )}
         {(status === "loading" || status === "error") && tour == null && (
           <div role="status" className={`mb-6 flex items-center gap-3 rounded-xl px-4 py-3.5 shadow-xs ring-1 ${status === "error" ? "bg-error-primary ring-error_subtle" : "bg-primary ring-secondary"}`}>
             {status === "loading"
@@ -324,6 +314,7 @@ export default function SimpleApp({ user }) {
       <ShareDialog open={sharing} onClose={closeShare} games={games} seasons={seasons} seasonOf={seasonOf}
         initial={{ deck: fDeck, season: filters.fSeason, rank: fRank }} name={name} avatar={avatar} />
       <EditDialog game={editing} other={other} onClose={closeEdit} onSave={onEdit} />
+      <DeleteAccountDialog open={deleting} onClose={() => setDeleting(false)} userId={user.id} games={games} seasonOf={seasonOf} />
       <Toast toast={toast} onUndo={() => toast?.undo?.()} />
       {tour != null && <Tour step={tour} setStep={setTour} onEnd={endTour} mobile={!desk} setView={tourView} />}
     </div>

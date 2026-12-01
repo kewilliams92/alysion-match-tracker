@@ -97,6 +97,9 @@
 * { min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font-sans); overflow-x: clip; }
+/* Pixelify Sans draws its "fi" ligature as a blank-looking glyph ("first" read as "Arst"), so ligatures stay off everywhere */
+/* (the "font" shorthand in some classes resets this, hence !important on every element) */
+*, *::before, *::after { font-variant-ligatures: none !important; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: .01em; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 }

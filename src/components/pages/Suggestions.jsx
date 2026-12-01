@@ -71,7 +71,7 @@ export default function Suggestions({ user }) {
               <TextArea label={k.field} hint={<span className="flex justify-between gap-3"><span>{k.hint}</span><span className="shrink-0 tabular-nums">{message.length}/{MAX}</span></span>}
                 value={message} onChange={(v) => { setMessage(v.slice(0, MAX)); if (state.error) setState((s) => ({ ...s, error: "" })); }} rows={7} isDisabled={!user} aria-label={k.field} />
               <ScreenshotPicker images={images} setImages={setImages} disabled={!user || state.busy} onError={(m) => setState((x) => ({ ...x, error: m }))} />
-              <Checkbox isSelected={contactOk} onChange={setContactOk} isDisabled={!user} label="You can email me about this" hint="We'd use the email on your Discord or Google account, only to ask about this message." />
+              <Checkbox isSelected={contactOk} onChange={setContactOk} isDisabled={!user} label="OK to message me on Discord about this" hint="I'd message your Discord account only to ask about this suggestion." />
               {state.error && <p role="alert" className="m-0 rounded-lg bg-error-primary px-3 py-2.5 text-sm text-error-primary">{state.error}</p>}
               {user ? (
                 <div className="flex flex-wrap items-center gap-3">

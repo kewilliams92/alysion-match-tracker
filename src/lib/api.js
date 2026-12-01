@@ -20,15 +20,17 @@ export const fromRow = (r) => ({
 export const toRow = (g) => ({
   my_deck: g.myDeck, opp_deck: g.oppDeck, result: g.result, turn_order: g.order, rank: g.rank || "", played_at: new Date(g.t).toISOString(), note: cleanNote(g.note),
 });
-export const EMPTY_PROFILE = { displayName: "", customDecks: [], lastMyDeck: "", lastRank: "", lastOrder: "1st", seasons: [], tourSeen: true };
+export const EMPTY_PROFILE = { displayName: "", playerId: "", customDecks: [], lastMyDeck: "", lastRank: "", lastOrder: "1st", seasons: [], tourSeen: true };
 
 export async function loadProfile(uid) {
-  const { data: p, error } = await sb.from("profiles").select("display_name,custom_decks,last_my_deck,last_rank,last_order,seasons,tour_seen_at").eq("id", uid).maybeSingle();
+  const { data: p, error } = await sb.from("profiles").select("display_name,player_id,custom_decks,last_my_deck,last_rank,last_order,seasons,tour_seen_at").eq("id", uid).maybeSingle();
   // a failed read must not look like an empty profile, or a later save could wipe the real one
   if (error) throw error;
-  if (!p) { await sb.from("profiles").insert({ id: uid }); return { ...EMPTY_PROFILE, tourSeen: false }; }
+  // first sign-in: the database gives the new profile its player ID and Discord name
+  if (!p) { const { data: n } = await sb.from("profiles").insert({ id: uid }).select("display_name,player_id").maybeSingle(); return { ...EMPTY_PROFILE, displayName: n?.display_name || "", playerId: n?.player_id || "", tourSeen: false }; }
   return {
     displayName: p.display_name || "",
+    playerId: p.player_id || "",
     customDecks: [...new Set((p.custom_decks || []).map((x) => canon(String(x))))],
     lastMyDeck: canon(p.last_my_deck || ""), lastRank: p.last_rank || "", lastOrder: p.last_order === "2nd" ? "2nd" : "1st",
     seasons: (p.seasons || []).map(Number).filter((x) => x > 0).sort((a, b) => a - b),
@@ -76,13 +78,19 @@ export async function deleteGame(uid, id) {
   const { error } = await sb.from("matches").delete().eq("id", id).eq("user_id", uid);
   if (error) throw error;
 }
-export async function enabledProviders() {
+/** Delete my account: screenshots first (the database can't remove files), then the account and,
+ *  through the database, every game, note, setting and suggestion. */
+export async function deleteAccount(uid) {
   try {
-    const r = await fetch(CONFIG.url + "/auth/v1/settings", { headers: { apikey: CONFIG.key } });
-    if (r.ok) return (await r.json()).external || {};
-  } catch { /* offline: assume Discord */ }
-  return { discord: true };
+    const { data: files } = await sb.storage.from("suggestion-images").list(uid, { limit: 1000 });
+    if (files?.length) await sb.storage.from("suggestion-images").remove(files.map((f) => `${uid}/${f.name}`));
+  } catch { /* no screenshots, or storage unreachable: carry on */ }
+  const { error } = await sb.rpc("delete_my_account");
+  if (error) return false;
+  await sb.auth.signOut({ scope: "local" }).catch(() => {});
+  return true;
 }
+
 
 /** Send a bug report or idea, with up to 3 screenshots (already shrunk to JPEG).
  *  Returns { ok } or { ok: false, error } with a message for the player. */

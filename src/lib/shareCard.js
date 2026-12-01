@@ -53,6 +53,8 @@ export async function fontsReady() {
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 // "Chakra" = titles (pixel font), "Num" = numbers (readable bold), anything else = body text
 const font = (ctx, weight, size, fam = "Inter") => {
+  // the pixel font's "fi" ligature looks broken; "optimizeSpeed" turns ligatures off in canvas text
+  if ("textRendering" in ctx) ctx.textRendering = fam === "Chakra" ? "optimizeSpeed" : "auto";
   ctx.font = fam === "Chakra" ? `${weight >= 650 ? 700 : 600} ${size}px "Pixelify Sans", "Atkinson Hyperlegible", sans-serif`
     : fam === "Num" ? `700 ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`
     : `${weight >= 600 ? 700 : 400} ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`;

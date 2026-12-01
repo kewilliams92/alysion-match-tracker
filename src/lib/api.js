@@ -9,13 +9,16 @@ export const sb = createClient(CONFIG.url, CONFIG.key, {
     : { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
 
-const COLS = "id,my_deck,opp_deck,result,turn_order,rank,played_at";
+// a game note: trimmed, at most 500 characters, empty saved as null
+export const NOTE_MAX = 500;
+export const cleanNote = (v) => String(v ?? "").trim().slice(0, NOTE_MAX) || null;
+const COLS = "id,my_deck,opp_deck,result,turn_order,rank,played_at,note";
 export const fromRow = (r) => ({
   id: r.id, myDeck: canon(r.my_deck), oppDeck: canon(r.opp_deck), result: r.result === "W" ? "W" : "L",
-  order: r.turn_order === "2nd" ? "2nd" : "1st", rank: r.rank || "", t: Date.parse(r.played_at),
+  order: r.turn_order === "2nd" ? "2nd" : "1st", rank: r.rank || "", t: Date.parse(r.played_at), note: r.note || "",
 });
 export const toRow = (g) => ({
-  my_deck: g.myDeck, opp_deck: g.oppDeck, result: g.result, turn_order: g.order, rank: g.rank || "", played_at: new Date(g.t).toISOString(),
+  my_deck: g.myDeck, opp_deck: g.oppDeck, result: g.result, turn_order: g.order, rank: g.rank || "", played_at: new Date(g.t).toISOString(), note: cleanNote(g.note),
 });
 export const EMPTY_PROFILE = { displayName: "", customDecks: [], lastMyDeck: "", lastRank: "", lastOrder: "1st", seasons: [], tourSeen: true };
 

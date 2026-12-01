@@ -55,9 +55,9 @@ function workbook(sheets) {
 const xSerial = (ms) => { const d = new Date(ms); return (ms - d.getTimezoneOffset() * 60000) / 86400000 + 25569; };
 export function buildWorkbook(games, seasonOf) {
   const gs = games.slice().sort((a, b) => b.t - a.t);
-  const G = [["Date", "Time", "Your deck", "Opponent deck", "Result", "Turn order", "Rank", "Season"], ...gs.map((g) => {
+  const G = [["Date", "Time", "Your deck", "Opponent deck", "Result", "Turn order", "Rank", "Season", "Notes"], ...gs.map((g) => {
     const v = xSerial(g.t);
-    return [{ n: Math.floor(v), s: 2 }, { n: +(v - Math.floor(v)).toFixed(6), s: 3 }, g.myDeck, g.oppDeck, g.result === "W" ? "Win" : "Loss", g.order, g.rank, seasonOf(g.t)];
+    return [{ n: Math.floor(v), s: 2 }, { n: +(v - Math.floor(v)).toFixed(6), s: 3 }, g.myDeck, g.oppDeck, g.result === "W" ? "Win" : "Loss", g.order, g.rank, seasonOf(g.t), g.note || ""];
   })];
   const agg = (key) => {
     const m = new Map();
@@ -73,7 +73,7 @@ export function buildWorkbook(games, seasonOf) {
   const row = (r) => [r.d, r.n, r.w, r.n - r.w, P(r.w, r.n), P(r.w1, r.n1), P(r.w2, r.n2)];
   const head = ["Games", "Wins", "Losses", "Win %", "Win % going 1st", "Win % going 2nd"];
   return workbook([
-    { name: "Games", rows: G, widths: [12, 8, 32, 32, 8, 11, 13, 8] },
+    { name: "Games", rows: G, widths: [12, 8, 32, 32, 8, 11, 13, 8, 60] },
     { name: "Matchups", rows: [["Opponent deck", ...head], ...agg("oppDeck").map(row)], widths: [32, 8, 8, 8, 8, 16, 16] },
     { name: "My decks", rows: [["Your deck", ...head], ...agg("myDeck").map(row)], widths: [32, 8, 8, 8, 8, 16, 16] },
   ]);
@@ -147,7 +147,7 @@ export function readCsv(text) {
 const serialToMs = (v) => { const naive = Math.round((v - 25569) * 86400000); return naive + new Date(naive).getTimezoneOffset() * 60000; };
 export function parseRows(rows) {
   const h = (rows[0] || []).map((x) => String(x ?? "").trim().toLowerCase()); const ix = (k) => h.findIndex((x) => x === k);
-  const c = { date: ix("date"), time: ix("time"), my: ix("your deck"), opp: ix("opponent deck"), res: ix("result"), ord: ix("turn order"), rank: ix("rank"), season: ix("season") };
+  const c = { date: ix("date"), time: ix("time"), my: ix("your deck"), opp: ix("opponent deck"), res: ix("result"), ord: ix("turn order"), rank: ix("rank"), season: ix("season"), note: h.findIndex((x) => x === "notes" || x === "note") };
   if (c.date < 0 || c.my < 0 || c.opp < 0 || c.res < 0) throw new Error("Couldn't find the Date, Your deck, Opponent deck and Result columns.");
   const clean = (v) => canon(String(v ?? "").trim().replace(/\s+/g, " ").slice(0, 60));
   const out = [];
@@ -168,7 +168,7 @@ export function parseRows(rows) {
     }
     if (!t || !isFinite(t)) return;
     const ord = String(c.ord >= 0 ? r[c.ord] : "").trim().startsWith("2") ? "2nd" : "1st";
-    out.push({ myDeck: my, oppDeck: opp, result, order: ord, rank: String(c.rank >= 0 ? r[c.rank] ?? "" : "").trim().slice(0, 40), t, season: c.season >= 0 ? Number(r[c.season]) || 1 : 1 });
+    out.push({ myDeck: my, oppDeck: opp, result, order: ord, rank: String(c.rank >= 0 ? r[c.rank] ?? "" : "").trim().slice(0, 40), t, season: c.season >= 0 ? Number(r[c.season]) || 1 : 1, note: c.note >= 0 ? String(r[c.note] ?? "").trim().slice(0, 500) : "" });
   });
   return out;
 }

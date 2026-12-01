@@ -60,7 +60,7 @@ function useLiveTracker(user) {
   }, [uid]);
 
   const edit = useCallback(async (g) => {
-    const upd = { myDeck: g.myDeck, oppDeck: g.oppDeck, result: g.result, order: g.order, rank: g.rank, t: g.t };
+    const upd = { myDeck: g.myDeck, oppDeck: g.oppDeck, result: g.result, order: g.order, rank: g.rank, t: g.t, note: g.note || "" };
     try { await updateGame(uid, g.id, upd); } catch (e) { await onLimit(e); throw e; }
     setGames((gs) => gs.map((x) => (x.id === g.id ? { ...x, ...upd } : x)));
     const p = profRef.current;

@@ -252,6 +252,7 @@ export function MyDecks({ srList }) {
   );
 }
 
+const IcNote = () => <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-px shrink-0"><path d="M4 4h16v12H8l-4 4Z" /></svg>;
 const IcEdit = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>;
 const IcDel = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /></svg>;
 
@@ -270,7 +271,7 @@ export function History({ list, onEdit, onDelete, children }) {
   const [q, setQ] = useState("");
   const [pg, setPg] = useState(0);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hl = words.length ? list.filter((g) => words.every((x) => (hay(g.myDeck) + " " + hay(g.oppDeck)).includes(x))) : list;
+  const hl = words.length ? list.filter((g) => words.every((x) => (hay(g.myDeck) + " " + hay(g.oppDeck) + " " + (g.note || "").toLowerCase()).includes(x))) : list;
   // pages of 15 instead of one long list
   const pages = Math.max(1, Math.ceil(hl.length / PER)), p = Math.min(pg, pages - 1);
   const shown = hl.slice(p * PER, p * PER + PER);
@@ -279,7 +280,7 @@ export function History({ list, onEdit, onDelete, children }) {
     <section className="card @container" aria-labelledby="hh" data-tour="history">
       <h2 id="hh">All games</h2>
       <label htmlFor="hq" className="sr-only">Search games</label>
-      <input id="hq" type="search" className="field mb-3" placeholder="Search by either deck, e.g. nidhogg" autoComplete="off" value={q} onChange={(e) => { setQ(e.target.value); setPg(0); }} />
+      <input id="hq" type="search" className="field mb-3" placeholder="Search by deck or note, e.g. nidhogg" autoComplete="off" value={q} onChange={(e) => { setQ(e.target.value); setPg(0); }} />
       {hl.length ? (
         <>
           <div className="mini" tabIndex={0} role="region" aria-label="Recent games, scrolls">
@@ -292,8 +293,17 @@ export function History({ list, onEdit, onDelete, children }) {
                       <td className="nw" data-l="Date">{fmtD(g.t)}</td>
                       <td className="nw" data-l="Result"><b className={g.result === "W" ? "text-win" : "text-loss"}>{g.result === "W" ? "Win" : "Loss"}</b><br /><span className="text-xs text-mute">went {g.order}</span></td>
                       <td data-l="Your deck">{g.myDeck}</td>
-                      <td data-l="Opponent">{g.oppDeck}</td>
+                      <td data-l="Opponent">{g.oppDeck}
+                        {g.note && <button type="button" className="note-wide mt-0.5 flex max-w-full cursor-pointer items-start gap-1 border-0 bg-transparent p-0 text-left text-xs text-mute hover:text-ink" style={{ fontFamily: "var(--font-sans)" }} title={g.note} aria-label={`Note: ${g.note}. Edit game`} onClick={() => onEdit(g)}>
+                          <IcNote /><span className="line-clamp-1 break-words">{g.note}</span>
+                        </button>}
+                      </td>
                       <td className="nw hidden @[660px]:table-cell" data-l="Rank">{g.rank || "–"}</td>
+                      {g.note && <td className="full note-stack">
+                        <button type="button" className="flex max-w-full cursor-pointer items-start gap-1 border-0 bg-transparent p-0 text-left text-xs text-mute hover:text-ink" style={{ fontFamily: "var(--font-sans)" }} title={g.note} aria-label={`Note: ${g.note}. Edit game`} onClick={() => onEdit(g)}>
+                          <IcNote /><span className="line-clamp-2 break-words">{g.note}</span>
+                        </button>
+                      </td>}
                       <td className="full">
                         <div className="flex gap-1.5">
                           <button type="button" className="icon-btn" aria-label="Edit game" title="Edit" onClick={() => onEdit(g)}><IcEdit /></button>

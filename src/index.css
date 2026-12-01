@@ -171,6 +171,9 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
 .dash [aria-label="Filters and summary"] .lbl { margin: 0 0 3px; font-size: 13px; }
 @media (max-height: 859px) { .dash .log-sub, .dash .log-hint { display: none; } }
 
+/* game notes: under the opponent on wide tables, a full-width row on phones */
+.note-stack { display: none; }
+
 /* phones: tables turn into small cards */
 @media (max-width: 600px) {
   .stack thead { display: none; }
@@ -179,6 +182,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
   .stack td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; line-height: 1.3; color: var(--mute); }
   .stack td.full { grid-column: 1 / -1; }
   .stack td:empty { display: none; }
+  .stack td.note-stack { display: block; }
+  .stack .note-wide { display: none !important; }
 }
 
 /* Untitled preview: the older tables sit flat inside the tabs card */

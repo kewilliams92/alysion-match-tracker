@@ -4,6 +4,7 @@ import { CATALOG, KNOWN } from "../lib/decks.js";
 import { RankOptions, Seg } from "./LogCard.jsx";
 import { buildWorkbook, readCsv, readXlsx, parseRows } from "../lib/sheets.js";
 import { plural } from "../lib/stats.js";
+import { NOTE_MAX } from "../lib/api.js";
 
 const NEW = "__new__";
 function DeckSelect({ id, label, value, onChange, other, allowNew }) {
@@ -25,8 +26,9 @@ export function EditDialog({ game, other, onClose, onSave }) {
   const [g, setG] = useState(game);
   const [custom, setCustom] = useState("");
   const [busy, setBusy] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
   const panel = useRef(null);
-  useEffect(() => { setG(game); setCustom(""); }, [game]);
+  useEffect(() => { setG(game); setCustom(""); setNoteOpen(!!game?.note); }, [game]);
   useEffect(() => {
     if (!game) return;
     const prev = document.activeElement;
@@ -39,14 +41,14 @@ export function EditDialog({ game, other, onClose, onSave }) {
     let opp = g.oppDeck;
     if (opp === NEW) { opp = custom.trim().replace(/\s+/g, " ").slice(0, 60); if (!opp) return; }
     setBusy(true);
-    const ok = await onSave({ ...g, oppDeck: opp, rank: (g.rank || "").slice(0, 40) });
+    const ok = await onSave({ ...g, oppDeck: opp, rank: (g.rank || "").slice(0, 40), note: (g.note || "").trim().slice(0, NOTE_MAX) });
     setBusy(false);
     if (ok) onClose();
   };
   return (
     <AnimatePresence>
       {game && g && (
-        <motion.div className="fixed inset-0 z-40 grid place-items-center bg-[rgba(8,12,30,.55)] p-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        <motion.div className="fixed inset-0 z-40 grid place-items-center bg-[rgba(14,13,11,.55)] p-3 overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
           <motion.div ref={panel} role="dialog" aria-modal="true" aria-labelledby="edh" className="w-[min(460px,100%)] rounded-[20px] bg-card p-5 text-ink shadow-[0_20px_60px_rgba(0,0,0,.4)]"
             initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.97 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}>
@@ -64,6 +66,24 @@ export function EditDialog({ game, other, onClose, onSave }) {
               <option value="">No rank</option>
               <RankOptions extra={g.rank} />
             </select>
+            {/* notes stay tucked away until the player asks for them */}
+            {noteOpen ? (
+              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.2 }} className="overflow-hidden">
+                <div className="flex items-baseline justify-between gap-3">
+                  <label htmlFor="edNote" className="lbl">Note</label>
+                  {(g.note || "").length > NOTE_MAX - 100 && <span className="font-num text-xs text-mute">{(g.note || "").length}/{NOTE_MAX}</span>}
+                </div>
+                <textarea id="edNote" className="field min-h-[96px] resize-y leading-snug" maxLength={NOTE_MAX} rows={4} autoFocus={!game.note}
+                  placeholder="Anything about this game. What they played, a misplay, what to try next time."
+                  value={g.note || ""} onChange={(e) => setG({ ...g, note: e.target.value })} />
+                <p className="hint m-0 mt-1">Only you can see your notes.</p>
+              </motion.div>
+            ) : (
+              <button type="button" className="mt-4 flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border-0 bg-transparent px-0 text-sm font-semibold text-ink underline-offset-4 hover:underline" onClick={() => setNoteOpen(true)}>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                Add a note
+              </button>
+            )}
             <div className="mt-5 flex justify-end gap-2.5">
               <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
               <button type="button" className="btn-primary" disabled={busy} onClick={save}>Save changes</button>

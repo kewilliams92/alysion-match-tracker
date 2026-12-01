@@ -16,6 +16,7 @@ export default function ShareDialog({ open, onClose, games, seasons, seasonOf, i
   const [format, setFormat] = useState("portrait");
   const [showName, setShowName] = useState(true);
   const [showStreak, setShowStreak] = useState(true);
+  const [showRecord, setShowRecord] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const canvasRef = useRef(null), panel = useRef(null), drawN = useRef(0);
@@ -57,12 +58,12 @@ export default function ShareDialog({ open, onClose, games, seasons, seasonOf, i
       await preloadShare(slices, showName ? avatar : null);
       if (n !== drawN.current || !canvasRef.current) return;
       const off = document.createElement("canvas");
-      await drawShareCard(off, { format, name, avatarImg: showName ? await loadImg(avatar) : null, showName, showStreak, theme: document.documentElement.classList.contains("dark-mode") ? "dark" : "light", subject, context, list, slices, decks: nd });
+      await drawShareCard(off, { format, name, avatarImg: showName ? await loadImg(avatar) : null, showName, showStreak, showRecord, theme: document.documentElement.classList.contains("dark-mode") ? "dark" : "light", subject, context, list, slices, decks: nd });
       if (n !== drawN.current || !canvasRef.current) return;
       const c = canvasRef.current; c.width = off.width; c.height = off.height; c.getContext("2d").drawImage(off, 0, 0);
       setBusy(false);
     })();
-  }, [open, format, showName, showStreak, subject, context, list.length, deck, rank, opt.season]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, format, showName, showStreak, showRecord, subject, context, list.length, deck, rank, opt.season]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // downloads and shares are JPEG (about 6x smaller, looks the same); copying stays PNG because browsers only copy PNG images
   const blob = (type = "image/jpeg") => new Promise((res) => canvasRef.current.toBlob(res, type, 0.92));
@@ -126,6 +127,10 @@ export default function ShareDialog({ open, onClose, games, seasons, seasonOf, i
               <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm">
                 <input type="checkbox" className="h-5 w-5 accent-[var(--solid)]" checked={showStreak} onChange={(e) => setShowStreak(e.target.checked)} />
                 Show my best win streak
+              </label>
+              <label className="mt-2.5 flex cursor-pointer items-center gap-2.5 text-sm">
+                <input type="checkbox" className="h-5 w-5 accent-[var(--solid)]" checked={showRecord} onChange={(e) => setShowRecord(e.target.checked)} />
+                Show my record against each deck
               </label>
               <label className="mt-2.5 flex cursor-pointer items-center gap-2.5 text-sm">
                 <input type="checkbox" className="h-5 w-5 accent-[var(--solid)]" checked={showName} onChange={(e) => setShowName(e.target.checked)} />

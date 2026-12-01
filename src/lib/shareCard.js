@@ -213,6 +213,9 @@ async function attachImages(sl) {
   for (const s of sl) if (s.img) s.imgEl = await loadImg(s.img.href);
 }
 const shareOf = (s, total) => `${Math.round((s.n / total) * 1000) / 10}%`;
+// the line under each deck: how often you faced it, plus your record against it when the player turns that on
+let SHOW_REC = false;
+const subOf = (s, total) => (SHOW_REC ? `${shareOf(s, total)}, ${s.w}W ${s.n - s.w}L` : shareOf(s, total));
 
 // Pie with leader-line labels on both sides (portrait)
 async function pieWithLabels(ctx, slices, total, box) {
@@ -243,7 +246,7 @@ async function pieWithLabels(ctx, slices, total, box) {
     let ty = l.y - l.hh / 2 + 21;
     font(ctx, 600, 23); ctx.fillStyle = INK;
     for (const t of l.lines) { ctx.fillText(t, lx + dir * 10, ty); ty += 27; }
-    font(ctx, 500, 20); ctx.fillStyle = MUTE; ctx.fillText(shareOf(s, total), lx + dir * 10, ty - 2);
+    font(ctx, 500, 20); ctx.fillStyle = MUTE; ctx.fillText(subOf(s, total), lx + dir * 10, ty - 2);
   }
   ctx.restore();
 }
@@ -266,7 +269,7 @@ async function pieWithLegend(ctx, slices, total, box) {
     if (s.multi) { ctx.strokeStyle = MULTI_LINE; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(lx + d / 2, yy + d / 2, d / 2, 0, TAU); ctx.stroke(); }
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     font(ctx, 600, 21); ctx.fillStyle = INK; const nm = clip(ctx, s.d, colW - d - 16); ctx.fillText(nm, lx + d + 14, yy + 20);
-    font(ctx, 500, 18); ctx.fillStyle = MUTE; ctx.fillText(shareOf(s, total), lx + d + 14, yy + 44);
+    font(ctx, 500, 18); ctx.fillStyle = MUTE; ctx.fillText(subOf(s, total), lx + d + 14, yy + 44);
   });
 }
 
@@ -292,7 +295,8 @@ async function pieWithList(ctx, slices, total, box, under = false) {
     if (im && s.imgEl) ctx.drawImage(s.imgEl, im.x, im.y, im.width, im.height);
     ctx.restore(); ctx.strokeStyle = s.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(lx + d / 2, ay + d / 2, d / 2 - 1.5, 0, TAU); ctx.stroke();
     if (s.multi) { ctx.strokeStyle = MULTI_LINE; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(lx + d / 2, ay + d / 2, d / 2, 0, TAU); ctx.stroke(); }
-    ctx.textBaseline = "middle"; font(ctx, 500, fs); const p = shareOf(s, total); const pw = ctx.measureText(p).width;
+    ctx.textBaseline = "middle"; font(ctx, 500, fs); // long lists are tight: with records on, the record takes the place of the percentage so deck names keep their room
+    const p = SHOW_REC ? `${s.w}W ${s.n - s.w}L` : shareOf(s, total); const pw = ctx.measureText(p).width;
     ctx.textAlign = "right"; ctx.fillStyle = MUTE; ctx.fillText(p, lx + listW, yy + rowH / 2);
     ctx.textAlign = "left"; font(ctx, 600, fs); ctx.fillStyle = INK; ctx.fillText(clip(ctx, s.d, listW - d - 26 - pw), lx + d + 12, yy + rowH / 2);
   });
@@ -304,7 +308,7 @@ export async function drawShareCard(canvas, d) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
   const st = shareStats(d.list);
-  T = THEMES[d.theme] || THEMES.dark;
+  T = THEMES[d.theme] || THEMES.dark; SHOW_REC = !!d.showRecord;
   background(ctx, W, H);
   const P = d.format === "portrait" ? 72 : 64;
   const colW = d.format === "portrait" ? W - 2 * P : 700;

@@ -153,8 +153,8 @@ export default function SimpleApp({ user }) {
       const e = bw.get(d);
       if (!e) { const n = c.get(d), w = won.get(d) || 0; return [{ t: `${w}–${n - w} · ${pctTxt(w, n)} won`, good: w / n >= 0.5 }]; }
       const one = !e.worst, bp = e.best.w / e.best.n;
-      const lines = [{ t: `${one ? "With" : "Best"} ${pctTxt(e.best.w, e.best.n)}: ${bossName(e.best.me)}`, full: `${one ? "With" : "Best:"} ${e.best.me} ${pctTxt(e.best.w, e.best.n)} (${e.best.w}–${e.best.n - e.best.w})`, good: one ? bp >= 0.5 : true }];
-      if (e.worst) lines.push({ t: `Worst ${pctTxt(e.worst.w, e.worst.n)}: ${bossName(e.worst.me)}`, full: `Worst: ${e.worst.me} ${pctTxt(e.worst.w, e.worst.n)} (${e.worst.w}–${e.worst.n - e.worst.w})`, good: false });
+      const lines = [{ t: `${one ? "With" : "Doing well"} ${pctTxt(e.best.w, e.best.n)}: ${bossName(e.best.me)}`, full: `${one ? "With" : "Doing well with"} ${e.best.me} ${pctTxt(e.best.w, e.best.n)} (${e.best.w}–${e.best.n - e.best.w})`, good: one ? bp >= 0.5 : true }];
+      if (e.worst) lines.push({ t: `Struggling ${pctTxt(e.worst.w, e.worst.n)}: ${bossName(e.worst.me)}`, full: `Struggling with ${e.worst.me} ${pctTxt(e.worst.w, e.worst.n)} (${e.worst.w}–${e.worst.n - e.worst.w})`, good: false });
       return lines;
     };
     const slices = ranked.map(([d, n], i) => {

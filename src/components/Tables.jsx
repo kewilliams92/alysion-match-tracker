@@ -86,7 +86,7 @@ function MatchupCheck({ srList, me, pick, setPick, open, setOpen, boxRef }) {
                     <motion.div className={`absolute top-1/2 h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-card bg-white shadow-[0_0_0_2px_#fff]`}
                       initial={{ left: "50%" }} animate={{ left: `${(w / n) * 100}%` }} transition={{ type: "spring", stiffness: 160, damping: 20 }} />
                   </div>
-                  <div className="mt-2 flex justify-between text-xs text-mute"><span>Losing</span><span>Even</span><span>Winning</span></div>
+                  <div className="mt-2 flex justify-between text-xs text-mute"><span>Struggling</span><span>Even</span><span>Doing well</span></div>
                   <p className="mb-0 mt-3 text-[15px] leading-snug">
                     With <b className="font-semibold">{me}</b> against <b className="font-semibold">{opp}</b>, you've been <b className="font-semibold" style={{ color: LEVEL_COLOR(L.k) }}>{L.word}</b> so far.
                     {L.unsure && <span className="text-sm text-mute"> Keep playing this matchup to really know.</span>}
@@ -166,11 +166,11 @@ export function Matchups({ srList, allDecks, deck, emptyText, onNewSeason, nextS
       <div className="@container"><div className="@min-[1150px]:grid @min-[1150px]:grid-cols-[minmax(0,380px)_minmax(0,1fr)] @min-[1150px]:items-start @min-[1150px]:gap-5"><div className="@min-[1150px]:sticky @min-[1150px]:top-0">
       <div className="mb-4 grid gap-3 sm:grid-cols-2 @min-[1150px]:grid-cols-1">
         <div className="rounded-2xl bg-bg p-3">
-          <h3 className="mb-1.5 text-base">You're winning against</h3>
+          <h3 className="mb-1.5 text-base">You're doing well against</h3>
           {good.length ? good.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Shows here after {VERDICT_MIN}+ games, when you're winning by more than luck alone explains.</p>}
         </div>
         <div className="rounded-2xl bg-bg p-3">
-          <h3 className="mb-1.5 text-base">You're losing against</h3>
+          <h3 className="mb-1.5 text-base">You're struggling against</h3>
           {bad.length ? bad.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Shows here after {VERDICT_MIN}+ games, when you're losing by more than luck alone explains.</p>}
         </div>
       </div>
@@ -225,12 +225,12 @@ export function MyDecks({ srList }) {
   return (
     <section className="card" aria-labelledby="mdh" data-tour="mydecks">
       <h2 id="mdh">My decks</h2>
-      <p className="hint -mt-1.5 mb-3">Your record with each deck, and its best and worst matchup (2+ games).</p>
+      <p className="hint -mt-1.5 mb-3">Your record with each deck, and which decks you're doing well and struggling against with it (2+ games).</p>
       {rows.length ? (
         <>
           <div className="mini" role="region" aria-label="My decks table">
             <table className="tbl stack">
-              <thead><tr><th>Your deck</th><th className="n">Games</th><th className="n">W–L</th><th className="n">Win %</th><th>Best matchup</th><th>Worst matchup</th></tr></thead>
+              <thead><tr><th>Your deck</th><th className="n">Games</th><th className="n">W–L</th><th className="n">Win %</th><th>Doing well against</th><th>Struggling against</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.d}>
@@ -238,8 +238,8 @@ export function MyDecks({ srList }) {
                     <td className="n" data-l="Games">{r.n}</td>
                     <td className="n" data-l="W–L">{r.w}–{r.n - r.w}</td>
                     <td className="n" data-l="Win %"><b>{pct(r.w, r.n)}</b></td>
-                    <td className="full" data-l="Best matchup"><DeckCell o={r.best} /></td>
-                    <td className="full" data-l="Worst matchup"><DeckCell o={r.worst} /></td>
+                    <td className="full" data-l="Doing well against"><DeckCell o={r.best} /></td>
+                    <td className="full" data-l="Struggling against"><DeckCell o={r.worst} /></td>
                   </tr>
                 ))}
               </tbody>

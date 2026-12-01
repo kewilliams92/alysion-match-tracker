@@ -48,7 +48,7 @@ export default function Landing() {
             <motion.h1 className="text-[clamp(40px,7vw,72px)] tracking-[-0.01em]" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 24 }}>
               Know your matchups.
             </motion.h1>
-            <p className="m-0 mt-4 max-w-[34em] text-[clamp(17px,2.2vw,20px)] text-mute">Log every ladder game in two taps. The tracker shows which decks you beat, which ones beat you, and what the field at your rank is playing.</p>
+            <p className="m-0 mt-4 max-w-[34em] text-[clamp(17px,2.2vw,20px)] text-mute">Log every ladder game in two taps. The tracker shows which decks you're doing well against, which ones you're struggling with, and what the field at your rank is playing.</p>
             <motion.div className="mt-8 max-w-[440px] rounded-[22px] bg-card p-5 text-ink shadow-[0_24px_60px_-24px_rgba(0,0,0,.6)]" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, type: "spring", stiffness: 220, damping: 26 }}>
               <h2 className="mb-1.5 text-2xl">Start tracking</h2>
               <p className="hint m-0 mb-3.5">Sign in to save your games. They're private to you.</p>

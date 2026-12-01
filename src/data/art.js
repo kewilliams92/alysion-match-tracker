@@ -1,5 +1,5 @@
 // Boss art for the decks in the tracker's list only (custom decks get a colour instead).
-// Card numbers are BT1-BT4 (plus the Alysion Yukinamon and a starter Elecmon), loaded from the official card list.
+// Card numbers are BT1-BT4 (plus the Alysion Yukinamon, a starter Elecmon and promo P-026 BlackWarGreymon), loaded from the official card list.
 // Paths starting with / are icons kept in this site (public/art).
 // [card number or path, head x, head y, crop width, image width/height (default: a card), sharp enough to fill a slice (default: only card art)]
 // x/y/width are fractions of the image. Small icons kept here get a blurred fill behind a sharp head instead.
@@ -12,12 +12,14 @@ export const ART = {
   "Red Agunimon": ["BT4-011", 0.45, 0.29, 0.22],
   "Red Gallantmon": ["BT2-020", 0.49, 0.16, 0.2],
   "Red WarGreymon-Omnimon": ["BT1-025", 0.37, 0.24, 0.22],
+  "Red AncientGreymon": ["BT4-113", 0.5, 0.31, 0.32],
   "Blue Imperialdramon": ["BT3-031", 0.36, 0.27, 0.3],
   "Rookie Rush": ["BT3-021", 0.41, 0.25, 0.36],
   "Blue Yukinamon": ["BT27-033", 0.59, 0.2, 0.28],
   "Blue UlforceVeedramon": ["BT2-032", 0.365, 0.245, 0.17],
   "Blue Omnimon": ["BT1-084", 0.45, 0.17, 0.26],
   "Blue MirageGaogamon": ["BT4-035", 0.488, 0.337, 0.15],
+  "Blue AncientGarurumon": ["BT4-114", 0.53, 0.235, 0.22],
   "Yellow WarGreymon": ["BT4-048", 0.66, 0.27, 0.24],
   "Security Control": ["BT1-060", 0.4, 0.286, 0.2],
   "Yellow ShineGreymon": ["BT2-041", 0.5, 0.22, 0.3],
@@ -37,6 +39,7 @@ export const ART = {
   "Black Craniamon": ["BT3-075", 0.52, 0.13, 0.28],
   "D-Brigade Rush": ["BT4-074", 0.42, 0.26, 0.26],
   "Black BlackWarGreymon": ["BT2-112", 0.42, 0.2, 0.24],
+  "Promo Black BlackWarGreymon": ["P-026", 0.535, 0.245, 0.28],
   "Black Blastmon": ["BT4-075", 0.42, 0.22, 0.38],
   "Purple Anubismon-Mastemon": ["BT4-087", 0.5, 0.2, 0.22],
   "Promo Purple MetalGarurumon": ["/art/metalgarurumon-promo.png", 0.5, 0.45, 0.85, 0.9845],
@@ -48,6 +51,7 @@ export const ART = {
   "Purple Piedmon": ["BT2-080", 0.47, 0.26, 0.3],
   "Rookie Aggro": ["ST6-05", 0.38, 0.43, 0.45],
   "Purple MaloMyotismon": ["BT3-092", 0.32, 0.3, 0.36],
+  "Purple Lilithmon": ["BT3-091", 0.5, 0.245, 0.22],
   "Kimeramon Rookie Rush": ["BT2-077", 0.65, 0.37, 0.34],
   "Mega Zoo": ["/art/chaosmon.jpg", 0.36, 0.24, 0.22, 0.7167, true],
 };

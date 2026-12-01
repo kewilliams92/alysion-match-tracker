@@ -1,12 +1,12 @@
-// Deck list, old-name aliases, search nicknames and ranks.
+// Deck list by colour, old-name aliases, search nicknames and ranks.
 export const CATALOG = [
-  ["Red", [["Red Rubeusdramon", "Tier 2"], ["Red Omnimon", "Tier 3"], ["Red-Yellow ShineGreymon", "Tier 3"], ["Red RagnaLoardmon", "Tier 3"], ["Red BlitzGreymon", "Tier 3"], ["Red Agunimon", "Investment"], ["Red Gallantmon", "Investment"], ["Red WarGreymon-Omnimon", "Investment"], ["Red AncientGreymon", "Unranked"]]],
-  ["Blue", [["Blue Imperialdramon", "Tier 2"], ["Rookie Rush", "Tier 2"], ["Blue Yukinamon", "Tier 2"], ["Blue UlforceVeedramon", "Tier 2"], ["Blue Omnimon", "Tier 3"], ["Blue MirageGaogamon", "Tier 3"], ["Blue AncientGarurumon", "Unranked"]]],
-  ["Yellow", [["Yellow WarGreymon", "Tier 1"], ["Security Control", "Tier 2"], ["Yellow ShineGreymon", "Tier 3"], ["Yellow WarGreymon-ShineGreymon", "Unranked"], ["Yellow Seraphimon", "Unranked"], ["Yellow Kentaurosmon", "Unranked"], ["Yellow Varodurumon", "Unranked"]]],
-  ["Green", [["Green HerculesKabuterimon", "Tier 1"], ["Green Nidhoggmon", "Unranked"], ["Green BanchoLeomon", "Tier 2"], ["Green Ceresmon", "Tier 3"], ["Green MegaGargomon", "Unranked"], ["Green RustTyrannomon", "Save Your Gems"]]],
-  ["Black", [["Black Zephagamon", "Tier 1"], ["Black WarGreymon-CresGarurumon", "Tier 3"], ["Black Diaboromon", "Investment"], ["Black Craniamon", "Unranked"], ["D-Brigade Rush", "Unranked"], ["Black BlackWarGreymon", "Unranked"], ["Black Blastmon", "Unranked"], ["Promo Black BlackWarGreymon", "Unranked"]]],
-  ["Purple", [["Purple Anubismon-Mastemon", "Tier 2"], ["Purple MetalGarurumon", "Tier 2"], ["Promo Purple MetalGarurumon", "Unranked"], ["Purple-Blue Plutomon", "Tier 2"], ["Purple Plutomon", "Tier 2"], ["Purple Beelzemon-Millenniummon", "Investment"], ["Purple DanDevimon", "Investment"], ["Purple Piedmon", "Unranked"], ["Rookie Aggro", "Unranked"], ["Purple MaloMyotismon", "Unranked"], ["Purple Lilithmon", "Unranked"]]],
-  ["Multicolor", [["Kimeramon Rookie Rush", "Tier 2"], ["Mega Zoo", "Tier 3"]]],
+  ["Red", ["Red Rubeusdramon", "Red Omnimon", "Red-Yellow ShineGreymon", "Red RagnaLoardmon", "Red BlitzGreymon", "Red Agunimon", "Red Gallantmon", "Red WarGreymon-Omnimon", "Red AncientGreymon"]],
+  ["Blue", ["Blue Imperialdramon", "Rookie Rush", "Blue Yukinamon", "Blue UlforceVeedramon", "Blue Omnimon", "Blue MirageGaogamon", "Blue AncientGarurumon"]],
+  ["Yellow", ["Yellow WarGreymon", "Security Control", "Yellow ShineGreymon", "Yellow WarGreymon-ShineGreymon", "Yellow Seraphimon", "Yellow Kentaurosmon", "Yellow Varodurumon"]],
+  ["Green", ["Green HerculesKabuterimon", "Green Nidhoggmon", "Green BanchoLeomon", "Green Ceresmon", "Green MegaGargomon", "Green RustTyrannomon"]],
+  ["Black", ["Black Zephagamon", "Black WarGreymon-CresGarurumon", "Black Diaboromon", "Black Craniamon", "D-Brigade Rush", "Black BlackWarGreymon", "Black Blastmon", "Promo Black BlackWarGreymon"]],
+  ["Purple", ["Purple Anubismon-Mastemon", "Purple MetalGarurumon", "Promo Purple MetalGarurumon", "Purple-Blue Plutomon", "Purple Plutomon", "Purple Beelzemon-Millenniummon", "Purple DanDevimon", "Purple Piedmon", "Rookie Aggro", "Purple MaloMyotismon", "Purple Lilithmon"]],
+  ["Multicolor", ["Kimeramon Rookie Rush", "Mega Zoo"]],
 ];
 
 // Old names from earlier versions of the list, merged into today's names
@@ -49,9 +49,8 @@ const NICK = {
 };
 export const hay = (d) => (d + " " + (NICK[d] || "")).toLowerCase();
 
-export const TIER = new Map(CATALOG.flatMap(([, ds]) => ds));
-export const KNOWN = [...TIER.keys()];
-export const COLOR_OF = new Map(CATALOG.flatMap(([c, ds]) => ds.map(([d]) => [d, c])));
+export const KNOWN = CATALOG.flatMap(([, ds]) => ds);
+export const COLOR_OF = new Map(CATALOG.flatMap(([c, ds]) => ds.map((d) => [d, c])));
 
 export const TIERS = ["Beginner", "Bronze", "Silver", "Gold", "Platinum", "Diamond"];
 export const STEPS = ["I", "II", "III", "IV", "V"];
@@ -62,8 +61,8 @@ export const RANKS = [...TIERS.flatMap((r) => stepsFor(r).map((t) => r + " " + t
 // Every deck the picker offers: the list, then the player's own decks.
 export function decksFlat(other) {
   return [
-    ...CATALOG.flatMap(([c, ds]) => ds.map(([d, t]) => ({ d, t, c }))),
-    ...other.map((d) => ({ d, t: "", c: "Your other decks" })),
+    ...CATALOG.flatMap(([c, ds]) => ds.map((d) => ({ d, c }))),
+    ...other.map((d) => ({ d, c: "Your other decks" })),
   ];
 }
 export function matchWords(x, words) {

@@ -13,7 +13,7 @@ function DeckSelect({ id, label, value, onChange, other, allowNew }) {
     <>
       <label htmlFor={id} className="lbl">{label}</label>
       <select id={id} className="field" value={known ? value : value ? value : ""} onChange={(e) => onChange(e.target.value)}>
-        {CATALOG.map(([c, ds]) => <optgroup key={c} label={c}>{ds.map(([d]) => <option key={d}>{d}</option>)}</optgroup>)}
+        {CATALOG.map(([c, ds]) => <optgroup key={c} label={c}>{ds.map((d) => <option key={d}>{d}</option>)}</optgroup>)}
         {other.length > 0 && <optgroup label="Your other decks">{other.map((d) => <option key={d}>{d}</option>)}</optgroup>}
         {!known && value && value !== NEW && <option>{value}</option>}
         {allowNew && <option value={NEW}>Not listed – type a name…</option>}

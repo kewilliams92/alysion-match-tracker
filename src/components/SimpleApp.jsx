@@ -43,7 +43,7 @@ function Filter({ label, value, choices, onChange }) {
 export default function SimpleApp({ user }) {
   const [themeMode, setThemeMode] = useTheme();
   const T = useTracker(user);
-  const { games: realGames, profile, status, lock } = T;
+  const { games: realGames, profile, status, lock, reload } = T;
   // first-run tour: shows sample games (look only) until it ends
   const [tour, setTour] = useState(null);
   const games = tour != null ? SAMPLE_GAMES : realGames;
@@ -246,6 +246,17 @@ export default function SimpleApp({ user }) {
               You signed in with <b className="text-primary">{providerName(signin.current)}</b>. It uses the same email as your {signin.others.map(providerName).join(" and ")} sign-in, so you're in your existing account and all your games are here. You can sign in with either one from now on.
             </p>
             <button type="button" aria-label="Dismiss" onClick={() => setLinkNote(false)} className="-m-1 cursor-pointer rounded-md border-0 bg-transparent p-1 text-fg-quaternary hover:text-fg-secondary"><XClose className="size-5" /></button>
+          </div>
+        )}
+        {(status === "loading" || status === "error") && tour == null && (
+          <div role="status" className={`mb-6 flex items-center gap-3 rounded-xl px-4 py-3.5 shadow-xs ring-1 ${status === "error" ? "bg-error-primary ring-error_subtle" : "bg-primary ring-secondary"}`}>
+            {status === "loading"
+              ? <span className="size-4 shrink-0 animate-spin rounded-full border-2 border-secondary border-t-[var(--solid)]" aria-hidden="true" />
+              : <InfoCircle className="size-5 shrink-0 text-fg-error-primary" aria-hidden="true" />}
+            <p className="m-0 flex-1 text-[15px] text-secondary">
+              {status === "loading" ? "Loading your games…" : "Couldn't load your games. They're still saved; this is usually a weak connection."}
+            </p>
+            {status === "error" && <Button size="sm" color="secondary" onClick={reload}>Try again</Button>}
           </div>
         )}
         {page === "home" ? (

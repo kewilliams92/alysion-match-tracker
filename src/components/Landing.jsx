@@ -23,7 +23,7 @@ const Google = () => (
 const FEATS = [
   ["Two taps per game", "Pick the decks, tap Won or Lost, confirm. Short names work too: “zeph”, “herc”, “rusty”.", <path key="a" d="M20 6 9 17l-5-5" />],
   ["Matchups and trends", "Win rate against every deck, going first or second, your streak, and how your season is going.", [<path key="a" d="M3 3v18h18" />, <path key="b" d="m7 15 4-4 3 3 5-6" />]],
-  ["What you're facing", "The decks you meet at each rank, with the boss Digimon you keep running into.", [<path key="a" d="M21 12a9 9 0 1 1-9-9v9z" />, <path key="b" d="M15 3.5A9 9 0 0 1 20.5 9H15z" />]],
+  ["What you're facing", "See which decks show up most at your rank, and how you do against each one.", [<path key="a" d="M21 12a9 9 0 1 1-9-9v9z" />, <path key="b" d="M15 3.5A9 9 0 0 1 20.5 9H15z" />]],
   ["Your data, yours", "Download every game as a spreadsheet whenever you want. Nobody else can see your games.", [<path key="a" d="M12 3v12" />, <path key="b" d="m7 10 5 5 5-5" />, <path key="c" d="M5 21h14" />]],
 ];
 

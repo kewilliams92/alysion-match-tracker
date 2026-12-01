@@ -24,8 +24,9 @@ export const EMPTY_PROFILE = { displayName: "", customDecks: [], lastMyDeck: "",
 
 export async function loadProfile(uid) {
   const { data: p, error } = await sb.from("profiles").select("display_name,custom_decks,last_my_deck,last_rank,last_order,seasons,tour_seen_at").eq("id", uid).maybeSingle();
-  if (!error && !p) { await sb.from("profiles").insert({ id: uid }); return { ...EMPTY_PROFILE, tourSeen: false }; }
-  if (!p) return { ...EMPTY_PROFILE };
+  // a failed read must not look like an empty profile, or a later save could wipe the real one
+  if (error) throw error;
+  if (!p) { await sb.from("profiles").insert({ id: uid }); return { ...EMPTY_PROFILE, tourSeen: false }; }
   return {
     displayName: p.display_name || "",
     customDecks: [...new Set((p.custom_decks || []).map((x) => canon(String(x))))],

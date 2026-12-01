@@ -22,19 +22,36 @@ function useLiveTracker(user) {
   const [lock, setLock] = useState(null);
   const profRef = useRef(profile); profRef.current = profile;
 
+  // Loading right after sign-in can fail on phones (the network blips while switching back from the Discord app).
+  // Try up to 3 times, then show an error with Try again; also retry by itself when the page comes back into view.
+  const [loadKey, setLoadKey] = useState(0);
+  const statusRef = useRef(status); statusRef.current = status;
+  const reload = useCallback(() => setLoadKey((k) => k + 1), []);
   useEffect(() => {
     if (!uid) return;
     let off = false;
-    setStatus("loading"); setGames([]); setProfile(EMPTY_PROFILE);
+    setStatus("loading"); if (loadKey === 0) { setGames([]); setProfile(EMPTY_PROFILE); }
     (async () => {
-      try {
-        const [p, g, l] = await Promise.all([loadProfile(uid), loadGames(uid), loadLock(uid)]);
-        if (off) return;
-        setProfile(p); setGames(g); setLock(l); setStatus("ready");
-      } catch { if (!off) setStatus("error"); }
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const [p, g, l] = await Promise.all([loadProfile(uid), loadGames(uid), loadLock(uid)]);
+          if (off) return;
+          setProfile(p); setGames(g); setLock(l); setStatus("ready");
+          return;
+        } catch {
+          if (off) return;
+          await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+        }
+      }
+      if (!off) setStatus("error");
     })();
     return () => { off = true; };
-  }, [uid]);
+  }, [uid, loadKey]);
+  useEffect(() => {
+    const back = () => { if (document.visibilityState === "visible" && statusRef.current === "error") reload(); };
+    document.addEventListener("visibilitychange", back); window.addEventListener("online", back);
+    return () => { document.removeEventListener("visibilitychange", back); window.removeEventListener("online", back); };
+  }, [reload]);
 
   const saveProfile = useCallback(async (next) => {
     const cur = profRef.current;
@@ -105,7 +122,7 @@ function useLiveTracker(user) {
     await markTourSeen(uid);
   }, [uid]);
 
-  return { games, profile, status, lock, log, remove, edit, importGames, startSeason, undoSeason, tourDone };
+  return { games, profile, status, lock, log, remove, edit, importGames, startSeason, undoSeason, tourDone, reload };
 }
 
 // Demo page: everything lives in memory, starts empty, and the tour runs as for a new player.

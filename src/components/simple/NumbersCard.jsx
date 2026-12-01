@@ -60,11 +60,11 @@ export default function NumbersCard({ list, onShare }) {
         <span data-tour="share"><Button size="sm" color="secondary" iconLeading={Download01} onClick={onShare} isDisabled={!n}>Download winrate</Button></span>
       </div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-5 px-5 py-5 md:grid-cols-4" data-tour="overview">
-        <Metric label="Win rate" value={fmt(all)} foot={n ? `${w}–${n - w} over ${n} ${n === 1 ? "game" : "games"}` : "No games yet"} />
+        <Metric label="Win rate" value={fmt(all)} foot={n ? `Won ${w} of ${n} ${n === 1 ? "game" : "games"}` : "No games yet"} />
         <Metric label={last.length === 1 ? "Last game" : `Last ${last.length || 10} games`} value={last.length ? `${lw}–${last.length - lw}` : "–"}
           foot={!last.length ? "No games yet" : n > last.length ? `${fmt(recent)} win rate` : "All your games so far"} />
-        <Metric label="Going 1st" value={fmt(r1)} foot={g1.length ? `${w1} won, ${g1.length - w1} lost` : "No games yet"} badge={better === 1 && <Badge size="sm" color="brand">Better</Badge>} />
-        <Metric label="Going 2nd" value={fmt(r2)} foot={g2.length ? `${w2} won, ${g2.length - w2} lost` : "No games yet"} badge={better === 2 && <Badge size="sm" color="brand">Better</Badge>} />
+        <Metric label="Going 1st" value={fmt(r1)} foot={g1.length ? `Won ${w1} of ${g1.length} ${g1.length === 1 ? "game" : "games"}` : "No games yet"} badge={better === 1 && <Badge size="sm" color="brand">Better</Badge>} />
+        <Metric label="Going 2nd" value={fmt(r2)} foot={g2.length ? `Won ${w2} of ${g2.length} ${g2.length === 1 ? "game" : "games"}` : "No games yet"} badge={better === 2 && <Badge size="sm" color="brand">Better</Badge>} />
       </div>
       {n > 0 && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-secondary px-5 py-3.5 text-sm text-tertiary">

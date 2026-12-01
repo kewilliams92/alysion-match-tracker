@@ -86,7 +86,8 @@ export function shareStats(list) {
   const w1 = g1.filter((g) => g.result === "W").length, w2 = g2.filter((g) => g.result === "W").length;
   let best = 0, run = 0;
   for (const g of list.slice().reverse()) { run = g.result === "W" ? run + 1 : 0; best = Math.max(best, run); }
-  return { n, w, l: n - w, rate: pct(w, n), first: pct(w1, g1.length), n1: g1.length, second: pct(w2, g2.length), n2: g2.length, last: list.slice(0, 10).reverse(), best };
+  const last = list.slice(0, 10), lw = last.filter((g) => g.result === "W").length;
+  return { n, w, l: n - w, rate: pct(w, n), first: pct(w1, g1.length), n1: g1.length, w1, second: pct(w2, g2.length), n2: g2.length, w2, last: last.slice().reverse(), lw, best };
 }
 
 // Opponents faced, biggest first, with the player's record against each
@@ -145,12 +146,19 @@ function header(ctx, d, x, y, rightEdge) {
     void nameW;
   }
 }
-function tile(ctx, x, y, w, h, value, label) {
+function tile(ctx, x, y, w, h, value, label, rowTwo = false) {
   ctx.fillStyle = T.tile; ctx.beginPath(); ctx.roundRect(x, y, w, h, 24); ctx.fill();
   ctx.strokeStyle = T.tileLine; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = T.fg;
-  fitFont(ctx, value, 700, 50, "Num", w - 48, 28); ctx.fillText(value, x + 24, y + h * 0.52);
-  fitFont(ctx, label, 500, 22, "Inter", w - 40, 15); ctx.fillStyle = T.soft; ctx.fillText(label, x + 24, y + h * 0.82);
+  // labels like "Going 1st, won 22 of 33" go on two lines when the tile is too narrow, instead of shrinking
+  font(ctx, 500, 22); const parts = label.split(", ");
+  const twoLines = parts.length === 2 && ctx.measureText(label).width > w - 40;
+  fitFont(ctx, value, 700, 50, "Num", w - 48, 28); ctx.fillText(value, x + 24, y + h * (rowTwo ? 0.46 : 0.52));
+  ctx.fillStyle = T.soft;
+  if (twoLines) {
+    const fs = Math.min(fitFont(ctx, parts[0], 500, 21, "Inter", w - 40, 15), fitFont(ctx, parts[1], 500, 21, "Inter", w - 40, 15));
+    font(ctx, 500, fs); ctx.fillText(parts[0], x + 24, y + h * 0.70); ctx.fillText(parts[1][0].toUpperCase() + parts[1].slice(1), x + 24, y + h * 0.70 + fs * 1.2);
+  } else { fitFont(ctx, label, 500, 22, "Inter", w - 40, 15); ctx.fillText(label, x + 24, y + h * (rowTwo ? 0.70 : 0.82)); }
 }
 // One slice of the pie, drawn centred on 0,0 (caller translates)
 function drawSlice(ctx, s, R, rt, panel) {
@@ -315,16 +323,21 @@ export async function drawShareCard(canvas, d) {
   const rw = ctx.measureText(st.rate).width;
   font(ctx, 700, 30); ctx.fillStyle = T.fg;
   const lift = d.format === "portrait" ? 92 : 72;
-  ctx.fillText("win rate", P + rw + 18, y - lift); font(ctx, 500, 24); ctx.fillStyle = T.soft; ctx.fillText(`over ${st.n} game${st.n === 1 ? "" : "s"}`, P + rw + 18, y - lift + 36);
+  ctx.fillText("win rate", P + rw + 18, y - lift); font(ctx, 500, 24); ctx.fillStyle = T.soft; ctx.fillText(`won ${st.w} of ${st.n} game${st.n === 1 ? "" : "s"}`, P + rw + 18, y - lift + 36);
 
-  // record, first, second (and best win streak if they want it)
+  // same as the site: last 10 games (once there are more than 10), going 1st, going 2nd, and best win streak if they want it
   y += 46;
-  const tiles = [[`${st.w}–${st.l}`, "Record"], [st.first, `Going 1st (${st.n1})`], [st.second, `Going 2nd (${st.n2})`]];
+  const won = (k, m) => `won ${k} of ${m}`;
+  const tiles = [];
+  if (st.n > 10) tiles.push([`${st.lw}–${st.last.length - st.lw}`, "Last 10 games"]);
+  tiles.push([st.first, st.n1 ? `Going 1st, ${won(st.w1, st.n1)}` : "Going 1st"], [st.second, st.n2 ? `Going 2nd, ${won(st.w2, st.n2)}` : "Going 2nd"]);
   if (d.showStreak) tiles.push([`${st.best} win${st.best === 1 ? "" : "s"}`, "Best win streak"]);
   // wide images with four tiles use a 2x2 grid so labels never squeeze
   const cols = d.format === "landscape" && tiles.length === 4 ? 2 : tiles.length;
   const gapT = 20, tw = (colW - gapT * (cols - 1)) / cols, th = cols === 2 ? 108 : 124;
-  tiles.forEach(([v, l], k) => tile(ctx, P + (k % cols) * (tw + gapT), y + Math.floor(k / cols) * (th + 16), tw, th, v, l));
+  // if any label in the row wraps, line every tile up the same way
+  font(ctx, 500, 22); const rowTwo = tiles.some(([, l]) => l.includes(", ") && ctx.measureText(l).width > tw - 40);
+  tiles.forEach(([v, l], k) => tile(ctx, P + (k % cols) * (tw + gapT), y + Math.floor(k / cols) * (th + 16), tw, th, v, l, rowTwo));
   y += th + (tiles.length > cols ? th + 16 : 0);
 
   // opponents faced

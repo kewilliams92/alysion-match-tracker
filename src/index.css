@@ -134,10 +134,11 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
   .seg .pill { position: absolute; inset: -1px; border-radius: 12px; background: var(--cob2); z-index: -1; }
 
   /* scroll panels */
-  .mini { max-height: min(460px, 56vh); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 14px; padding: 0 10px; scrollbar-width: thin; scrollbar-color: var(--cob2) transparent; }
+  /* tables sit in the page: no inner scroll box (it trapped finger scrolling on phones once it hit its end) */
+  .mini { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--line); border-radius: 14px; padding: 0 10px; scrollbar-width: thin; scrollbar-color: var(--cob2) transparent; }
   .mini::-webkit-scrollbar { width: 8px; height: 8px; }
   .mini::-webkit-scrollbar-thumb { background: var(--cob2); border-radius: 99px; }
-  .mini thead th { position: sticky; top: 0; background: var(--card); z-index: 1; }
+  @media (max-width: 600px) { .mini { overflow: visible; } }
 
   .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
   .tbl th { text-align: left; font-size: 13px; color: var(--mute); font-weight: 600; padding: 9px 6px; border-bottom: 1px solid var(--line); }

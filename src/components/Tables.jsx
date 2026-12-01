@@ -178,7 +178,7 @@ export function Matchups({ srList, allDecks, deck, emptyText, onNewSeason, nextS
       </div><div>
       {rows.length ? (
         <>
-          <div className="mini" tabIndex={0} role="region" aria-label="Matchups table, scrolls">
+          <div className="mini" role="region" aria-label="Matchups table">
             <table className="tbl stack">
               <thead><tr><th>Opponent deck</th><th className="n">Games</th><th className="n">W–L</th><th className="n">Win %</th><th className="n" title="This matchup compared with your win rate with this deck against every other deck">vs your usual</th><th className="n">1st / 2nd</th><th></th></tr></thead>
               <tbody>
@@ -228,7 +228,7 @@ export function MyDecks({ srList }) {
       <p className="hint -mt-1.5 mb-3">Your record with each deck, and its best and worst matchup (2+ games).</p>
       {rows.length ? (
         <>
-          <div className="mini" tabIndex={0} role="region" aria-label="My decks table, scrolls">
+          <div className="mini" role="region" aria-label="My decks table">
             <table className="tbl stack">
               <thead><tr><th>Your deck</th><th className="n">Games</th><th className="n">W–L</th><th className="n">Win %</th><th>Best matchup</th><th>Worst matchup</th></tr></thead>
               <tbody>
@@ -283,7 +283,7 @@ export function History({ list, onEdit, onDelete, children }) {
       <input id="hq" type="search" className="field mb-3" placeholder="Search by deck or note, e.g. nidhogg" autoComplete="off" value={q} onChange={(e) => { setQ(e.target.value); setPg(0); }} />
       {hl.length ? (
         <>
-          <div className="mini" tabIndex={0} role="region" aria-label="Recent games, scrolls">
+          <div className="mini" role="region" aria-label="Recent games">
             <table className="tbl stack">
               <thead><tr><th>Date</th><th>Result</th><th>Your deck</th><th>Opponent</th><th className="hidden @[660px]:table-cell">Rank</th><th></th></tr></thead>
               <tbody>

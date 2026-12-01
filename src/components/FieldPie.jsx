@@ -21,17 +21,20 @@ function wrapName(name, maxChars) {
  *  slices: [{ d, n, color, other? }] */
 export default function FieldPie({ slices, total, demo = false, autoPin = null, side = false, maxR = 110 }) {
   const [ref, W] = useWidth();
-  // hover: pointer over a slice (or a finger holding it); pin: a clicked or tapped slice stays highlighted
+  // hover: a mouse over a slice; pin: a clicked or tapped slice stays highlighted
   // until you click or tap somewhere else, the same with a mouse and a finger
   const [hover, setHover] = useState(null);
   const [pin, setPin] = useState(null);
   const hot = hover ?? pin;
   const tap = useRef(null);
   const toggle = (i) => setPin((p) => (p === i ? null : i));
+  // a finger doesn't highlight on touch-down: that flashed a slice whenever a scroll started on it.
+  // It highlights only once the tap is confirmed (lifted without moving).
   const press = (i) => (e) => {
     if (e.pointerType === "mouse") toggle(i);
-    else { tap.current = { i, x: e.clientX, y: e.clientY }; setHover(i); }
+    else tap.current = { i, x: e.clientX, y: e.clientY };
   };
+  const enter = (i) => (e) => { if (e.pointerType === "mouse") setHover(i); };
   // a finger counts as a tap only if it didn't move (moving means scrolling the page).
   // Tapping a slice that's already highlighted jumps to that deck's row (with its record) in the list below.
   const release = (i, onPie = false) => (e) => {
@@ -161,7 +164,7 @@ export default function FieldPie({ slices, total, demo = false, autoPin = null, 
                 animate={{ opacity: dim ? 0.45 : 1, scale: 1, rotate: 0, x: push * Math.cos(s.mid), y: push * Math.sin(s.mid) }}
                 transition={{ type: "spring", stiffness: 220, damping: 22, delay: hot == null ? 0.08 * k : 0, opacity: { duration: 0.2 } }}
                 data-slice
-                onPointerEnter={() => setHover(s.i)}
+                onPointerEnter={enter(s.i)}
                 onPointerLeave={() => setHover(null)}
                 onPointerDown={press(s.i)}
                 onPointerUp={release(s.i, true)}
@@ -198,7 +201,7 @@ export default function FieldPie({ slices, total, demo = false, autoPin = null, 
             const on = hot === l.i, dim = hot != null && !on;
             return (
               <motion.g key={s.d} initial={{ opacity: 0 }} animate={{ opacity: dim ? 0.4 : 1 }} transition={{ delay: hot == null ? 0.35 + 0.06 * k : 0, duration: 0.3 }}
-                data-slice onPointerEnter={() => setHover(l.i)} onPointerLeave={() => setHover(null)}
+                data-slice onPointerEnter={enter(l.i)} onPointerLeave={() => setHover(null)}
                 onPointerDown={press(l.i)} onPointerUp={release(l.i, true)} onPointerCancel={cancel} style={{ cursor: "pointer" }}>
                 <polyline points={`${l.ax},${l.ay} ${l.ex},${l.y} ${lx},${l.y}`} fill="none" stroke={s.line || s.color} strokeWidth={on ? 2.5 : 1.5} strokeLinejoin="round" />
                 <circle cx={l.ax} cy={l.ay} r="3" fill={s.line || s.color} stroke="var(--card)" strokeWidth="1.5" />
@@ -217,7 +220,7 @@ export default function FieldPie({ slices, total, demo = false, autoPin = null, 
           style={side ? { maxHeight: geo.bot - geo.top } : undefined}>
           {geo.slices.map((s) => (
             <li key={s.d} data-row={s.i} className={`grid ${side ? "min-h-[31px] shrink-0 grid-cols-[26px_1fr_auto] py-0.5!" : "min-h-[42px] grid-cols-[30px_1fr_auto]"} items-center gap-2 rounded-lg px-1.5 py-1 ${hot === s.i ? "bg-bg" : ""}`}
-              data-slice onPointerEnter={() => setHover(s.i)} onPointerLeave={() => setHover(null)}
+              data-slice onPointerEnter={enter(s.i)} onPointerLeave={() => setHover(null)}
               onPointerDown={press(s.i)} onPointerUp={release(s.i)} onPointerCancel={cancel}>
               <DeckAvatar deck={s.d} color={s.color} other={s.other} size={side ? 26 : 30} />
               <span className="min-w-0 leading-tight">

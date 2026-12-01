@@ -94,14 +94,14 @@ export function verdict(w, n) {
 // Where a matchup sits on the scale, from -3 (strongly unfavored) to 3 (strongly favored).
 // "Slightly" means it leans one way but sits inside the even zone. Under 10 games the same scale is used,
 // marked early, and it stops at favored / unfavored: a handful of games can't show "strongly".
-// Words describe how the player is doing ("you're doing well"), not the matchup itself: the record mixes the
+// Words describe the player's results ("you're winning"), not the matchup itself: the record mixes the
 // matchup with how the player pilots it.
 export function matchupLevel(w, n) {
   const d = w - (n - w), gap = evenGap(n), a = Math.abs(d), sign = d > 0 ? 1 : -1;
   const early = n < VERDICT_MIN, tag = early ? { early: true } : {};
   if (a <= gap) return a > gap / 2 ? { k: sign, word: d > 0 ? "leaning your way" : "leaning against you", unsure: !early, ...tag } : { k: 0, word: "even", unsure: !early, ...tag };
-  if (a <= 2 * gap || early) return { k: 2 * sign, word: d > 0 ? "doing well" : "struggling", ...tag };
-  return { k: 3 * sign, word: d > 0 ? "doing really well" : "really struggling" };
+  if (a <= 2 * gap || early) return { k: 2 * sign, word: d > 0 ? "winning" : "losing", ...tag };
+  return { k: 3 * sign, word: d > 0 ? "winning big" : "losing badly" };
 }
 
 // How shown labels read; the stored verdicts stay Favored / Even / Unfavored internally

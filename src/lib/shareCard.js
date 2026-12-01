@@ -326,7 +326,7 @@ export async function drawShareCard(canvas, d) {
   font(ctx, 700, 30); ctx.fillStyle = T.fg; ctx.fillText("win rate", bx, y - (por ? 120 : 100));
   const rec = `${st.w}–${st.l}`;
   fitFont(ctx, rec, 700, por ? 68 : 56, "Num", bw, 36); ctx.fillStyle = T.fg; ctx.fillText(rec, bx, y - (por ? 44 : 38));
-  font(ctx, 500, 24); ctx.fillStyle = T.soft; ctx.fillText(`${st.n} game${st.n === 1 ? "" : "s"}`, bx, y - 4);
+  font(ctx, 500, 24); ctx.fillStyle = T.soft; ctx.fillText(`record, ${st.n} game${st.n === 1 ? "" : "s"}`, bx, y - 4);
 
   // same as the site: last 10 games (once there are more than 10), going 1st, going 2nd, and best win streak if they want it
   y += 46;

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowDown, ArrowUp, Download01 } from "@untitledui/icons";
+import { Download01 } from "@untitledui/icons";
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
 import { ButtonGroup, ButtonGroupItem } from "@/components/base/button-group/button-group";
@@ -39,9 +39,10 @@ export default function NumbersCard({ list, onShare }) {
   const g1 = list.filter((g) => g.order === "1st"), g2 = list.filter((g) => g.order === "2nd");
   const w1 = g1.filter((g) => g.result === "W").length, w2 = g2.filter((g) => g.result === "W").length;
   const all = rate(w, n), recent = rate(lw, last.length);
-  const diff = all != null && recent != null && n > 10 ? Math.round((recent - all) * 10) / 10 : null;
   const st = streak(list);
   const r1 = rate(w1, g1.length), r2 = rate(w2, g2.length);
+  // only call one turn order "Better" with 10+ games each and a gap of 10 points or more; smaller gaps are a game or two
+  const better = g1.length >= 10 && g2.length >= 10 && Math.abs(r1 - r2) >= 10 ? (r1 > r2 ? 1 : 2) : 0;
 
   const data = useMemo(() => {
     const asc = [...list].sort((a, b) => a.t - b.t); let k = 0;
@@ -59,11 +60,11 @@ export default function NumbersCard({ list, onShare }) {
         <span data-tour="share"><Button size="sm" color="secondary" iconLeading={Download01} onClick={onShare} isDisabled={!n}>Download winrate</Button></span>
       </div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-5 px-5 py-5 md:grid-cols-4" data-tour="overview">
-        <Metric label="Win rate" value={fmt(all)} foot={last.length ? `Last ${last.length}: ${lw}–${last.length - lw}` : "No games yet"}
-          badge={diff != null && diff !== 0 && <Badge type="pill-color" size="sm" color={diff > 0 ? "success" : "error"}><span className="flex items-center gap-0.5">{diff > 0 ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />}{Math.abs(diff)}%</span></Badge>} />
-        <Metric label="Wins–losses" value={`${w}–${n - w}`} foot={`${n} ${n === 1 ? "game" : "games"}`} />
-        <Metric label="Going 1st" value={fmt(r1)} foot={`${w1}–${g1.length - w1}`} badge={r1 != null && r2 != null && r1 > r2 && <Badge size="sm" color="brand">Better</Badge>} />
-        <Metric label="Going 2nd" value={fmt(r2)} foot={`${w2}–${g2.length - w2}`} badge={r1 != null && r2 != null && r2 > r1 && <Badge size="sm" color="brand">Better</Badge>} />
+        <Metric label="Win rate" value={fmt(all)} foot={n ? `${w}–${n - w} over ${n} ${n === 1 ? "game" : "games"}` : "No games yet"} />
+        <Metric label={last.length === 1 ? "Last game" : `Last ${last.length || 10} games`} value={last.length ? `${lw}–${last.length - lw}` : "–"}
+          foot={!last.length ? "No games yet" : n > last.length ? `${fmt(recent)} win rate` : "All your games so far"} />
+        <Metric label="Going 1st" value={fmt(r1)} foot={g1.length ? `${w1} won, ${g1.length - w1} lost` : "No games yet"} badge={better === 1 && <Badge size="sm" color="brand">Better</Badge>} />
+        <Metric label="Going 2nd" value={fmt(r2)} foot={g2.length ? `${w2} won, ${g2.length - w2} lost` : "No games yet"} badge={better === 2 && <Badge size="sm" color="brand">Better</Badge>} />
       </div>
       {n > 0 && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-secondary px-5 py-3.5 text-sm text-tertiary">

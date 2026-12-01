@@ -46,7 +46,7 @@ export default function ShareDialog({ open, onClose, games, seasons, seasonOf, i
   const seasonText = opt.season === SALL ? "All seasons" : `Season ${opt.season === SCUR ? cur : opt.season}`;
   const subject = deck === ALL ? "All my decks" : deck;
   const context = `${seasonText}, ${rank === RALL ? "all ranks" : `${rank} rank`}`;
-  const fileName = `alysion-winrate-${slug(deck === ALL ? "all-decks" : deck)}-${slug(seasonText)}.png`;
+  const fileName = `alysion-winrate-${slug(deck === ALL ? "all-decks" : deck)}-${slug(seasonText)}.jpg`;
 
   useEffect(() => {
     if (!open || !list.length) return;
@@ -64,7 +64,8 @@ export default function ShareDialog({ open, onClose, games, seasons, seasonOf, i
     })();
   }, [open, format, showName, showStreak, subject, context, list.length, deck, rank, opt.season]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const blob = () => new Promise((res) => canvasRef.current.toBlob(res, "image/png"));
+  // downloads and shares are JPEG (about 6x smaller, looks the same); copying stays PNG because browsers only copy PNG images
+  const blob = (type = "image/jpeg") => new Promise((res) => canvasRef.current.toBlob(res, type, 0.92));
   const download = async () => {
     const b = await blob(); if (!b) { setNote("Couldn't make the image. Try again."); return; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fileName;
@@ -73,16 +74,16 @@ export default function ShareDialog({ open, onClose, games, seasons, seasonOf, i
   };
   const canCopy = typeof window !== "undefined" && "ClipboardItem" in window && navigator.clipboard?.write;
   const copy = async () => {
-    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob() })]); setNote("Copied. Paste it straight into Discord or X."); }
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob("image/png") })]); setNote("Copied. Paste it straight into Discord or X."); }
     catch { setNote("Your browser blocked copying. Use Download instead."); }
   };
   const [canShare, setCanShare] = useState(false);
   useEffect(() => {
-    try { setCanShare(!!navigator.canShare?.({ files: [new File([new Blob()], "x.png", { type: "image/png" })] }) && matchMedia("(pointer: coarse)").matches); } catch { setCanShare(false); }
+    try { setCanShare(!!navigator.canShare?.({ files: [new File([new Blob()], "x.jpg", { type: "image/jpeg" })] }) && matchMedia("(pointer: coarse)").matches); } catch { setCanShare(false); }
   }, []);
   const share = async () => {
     const b = await blob(); if (!b) return;
-    try { await navigator.share({ files: [new File([b], fileName, { type: "image/png" })], title: "My Alysion win rate" }); } catch { /* closed the share sheet */ }
+    try { await navigator.share({ files: [new File([b], fileName, { type: "image/jpeg" })], title: "My Alysion win rate" }); } catch { /* closed the share sheet */ }
   };
 
   const sel = (id, label, value, onChange, opts) => (

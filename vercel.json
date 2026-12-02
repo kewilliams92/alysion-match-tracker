@@ -25,6 +25,23 @@
           "value": "public, max-age=604800, s-maxage=2592000"
         }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://kahjjgcgknwkwpljpvsp.supabase.co; font-src 'self' data:; connect-src 'self' https://kahjjgcgknwkwpljpvsp.supabase.co wss://kahjjgcgknwkwpljpvsp.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
     }
   ]
 }

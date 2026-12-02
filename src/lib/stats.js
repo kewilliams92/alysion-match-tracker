@@ -108,11 +108,13 @@ export function matchupLevel(w, n) {
 export const VERDICT_LABEL = { Favored: "Doing well", Even: "Even", Unfavored: "Struggling" };
 
 /** This matchup against how the player usually does with the same deck (their games against every other deck). */
+// me = null compares across every deck the player uses ("All my decks combined")
 export function vsUsual(games, me, opp) {
-  const rest = games.filter((g) => g.myDeck === me && g.oppDeck !== opp);
+  const mine = (x) => me == null || x.myDeck === me;
+  const rest = games.filter((g) => mine(g) && g.oppDeck !== opp);
   if (rest.length < 5) return null;
   const rw = rest.filter((g) => g.result === "W").length;
-  const g = games.filter((x) => x.myDeck === me && x.oppDeck === opp), w = g.filter((x) => x.result === "W").length;
+  const g = games.filter((x) => mine(x) && x.oppDeck === opp), w = g.filter((x) => x.result === "W").length;
   if (!g.length) return null;
   const usual = (rw / rest.length) * 100, here = (w / g.length) * 100;
   return { usual, here, diff: Math.round(here - usual), restN: rest.length };
@@ -120,7 +122,7 @@ export function vsUsual(games, me, opp) {
 
 /** Earlier games in a matchup against the most recent ones (most recent = last half, at most 10). */
 export function matchupTrend(games, me, opp) {
-  const g = games.filter((x) => x.myDeck === me && x.oppDeck === opp).sort((a, b) => a.t - b.t);
+  const g = games.filter((x) => (me == null || x.myDeck === me) && x.oppDeck === opp).sort((a, b) => a.t - b.t);
   if (g.length < VERDICT_MIN) return null;
   const k = Math.min(10, Math.floor(g.length / 2)), early = g.slice(0, g.length - k), late = g.slice(-k);
   const rate = (x) => x.filter((y) => y.result === "W").length / x.length;

@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { InfoCircle } from "@untitledui/icons";
 import { pct, fmtD, matchupRows, myDeckRows, plural, verdict, VERDICT_MIN, evenGap, matchupLevel, VERDICT_LABEL, vsUsual, matchupTrend } from "../lib/stats.js";
 import { hay } from "../lib/decks.js";
 
@@ -8,13 +9,16 @@ const DeckCell = ({ o }) => o
   ? <span><b className="font-semibold">{o.d ?? o.me}</b><br /><span className="whitespace-nowrap text-xs text-mute">{pct(o.w, o.n)} in {o.n}</span></span>
   : <span className="text-xs text-mute">–</span>;
 
+const ALL_MINE = "__all_my_decks__";
 const LEVEL_COLOR = (k) => (k >= 2 ? "var(--win)" : k <= -2 ? "var(--loss)" : k === 1 ? "#5fc79a" : k === -1 ? "#ef8a96" : "var(--mute)");
 
 /** "Check a matchup": closed until opened; the meter only shows once both decks are picked. */
-function MatchupCheck({ srList, me, pick, setPick, open, setOpen, boxRef }) {
-  const opps = me ? [...new Set(srList.filter((g) => g.myDeck === me).map((g) => g.oppDeck))].sort((a, b) => a.localeCompare(b)) : [];
+function MatchupCheck({ srList, me, mixed, pick, setPick, open, setOpen, boxRef }) {
+  // mixed: "All my decks combined", every game counts whatever deck the player used
+  const mine = (x) => mixed || x.myDeck === me, on = mixed || !!me;
+  const opps = on ? [...new Set(srList.filter(mine).map((g) => g.oppDeck))].sort((a, b) => a.localeCompare(b)) : [];
   const opp = opps.includes(pick.opp) ? pick.opp : "";
-  const g = me && opp ? srList.filter((x) => x.myDeck === me && x.oppDeck === opp) : [];
+  const g = on && opp ? srList.filter((x) => mine(x) && x.oppDeck === opp) : [];
   const n = g.length, w = g.filter((x) => x.result === "W").length, l = n - w;
   const L = n ? matchupLevel(w, n) : null;
   // turn order: each side needs 3+ games before we call one better, and a gap of 15+ points
@@ -28,26 +32,27 @@ function MatchupCheck({ srList, me, pick, setPick, open, setOpen, boxRef }) {
       : (() => { const [hi, lo] = p1 > p2 ? [g1, g2] : [g2, g1]; return `You've done better going ${p1 > p2 ? "1st" : "2nd"} (${pct(hi.w, hi.n)} vs ${pct(lo.w, lo.n)}).`; })();
   }
   const zone = n ? (evenGap(n) / (2 * n)) * 100 : 0; // half-width of the even zone, in win-rate points
-  const U = me && opp ? vsUsual(srList, me, opp) : null;
-  const T = me && opp ? matchupTrend(srList, me, opp) : null;
+  const U = on && opp ? vsUsual(srList, mixed ? null : me, opp) : null;
+  const T = on && opp ? matchupTrend(srList, mixed ? null : me, opp) : null;
+  const usualWith = mixed ? "across all your decks" : <>with {me}</>;
   const usualNote = !U ? null : Math.abs(U.diff) < 8
-    ? <>That's close to how you usually do with {me} ({Math.round(U.usual)}%), so this matchup isn't the main thing holding you back.</>
+    ? <>That's close to how you usually do {usualWith} ({Math.round(U.usual)}%), so this matchup isn't the main thing holding you back.</>
     : U.diff < 0
-      ? <>That's <b className="font-semibold text-loss">{-U.diff} points below</b> how you usually do with {me} ({Math.round(U.usual)}% against other decks), so this matchup is worth practising.</>
-      : <>That's <b className="font-semibold text-win">{U.diff} points above</b> how you usually do with {me} ({Math.round(U.usual)}% against other decks).</>;
+      ? <>That's <b className="font-semibold text-loss">{-U.diff} points below</b> how you usually do {usualWith} ({Math.round(U.usual)}% against other decks), so this matchup is worth practising.</>
+      : <>That's <b className="font-semibold text-win">{U.diff} points above</b> how you usually do {usualWith} ({Math.round(U.usual)}% against other decks).</>;
   return (
     <div ref={boxRef} className="mb-4 overflow-hidden rounded-2xl border border-line">
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="flex w-full cursor-pointer items-center justify-between gap-3 border-0 bg-bg px-4 py-3 text-left text-ink">
-        <span className="font-display text-[20px] font-bold">Check a matchup</span>
-        <span className="text-sm text-mute">{open ? "Hide" : "Pick their deck"} <span aria-hidden="true">{open ? "▴" : "▾"}</span></span>
+        className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-0.5 border-0 bg-bg px-4 py-3 text-left text-ink">
+        <span className="whitespace-nowrap font-display text-[20px] font-bold">Check a matchup</span>
+        <span className="ml-auto whitespace-nowrap text-sm text-mute">{open ? "Hide" : "Pick their deck"} <span aria-hidden="true">{open ? "▴" : "▾"}</span></span>
       </button>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }}>
             <div className="p-4">
               <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">
-                <div><span className="lbl mt-0">Your deck</span><p className="m-0 flex min-h-11 items-center truncate rounded-lg bg-bg px-3 font-semibold">{me}</p></div>
+                <div><span className="lbl mt-0">{mixed ? "Your decks" : "Your deck"}</span><p className="m-0 flex min-h-11 items-center truncate rounded-lg bg-bg px-3 font-semibold">{mixed ? "All combined" : me}</p></div>
                 <span className="pb-3 text-sm text-mute">vs</span>
                 <div><label htmlFor="chkOpp" className="lbl mt-0">Their deck</label>
                   <select id="chkOpp" className="field" value={opp} onChange={(e) => setPick({ opp: e.target.value })}>
@@ -75,7 +80,7 @@ function MatchupCheck({ srList, me, pick, setPick, open, setOpen, boxRef }) {
                     <b className="font-display text-[15px]" style={{ color: LEVEL_COLOR(L.k) }}>{L.word[0].toUpperCase() + L.word.slice(1)}</b>
                   </div>
                   <div className="relative h-3.5 rounded-full" style={{ background: "linear-gradient(90deg,#ff6b7a,#7a3c56 30%,#3a4675 50%,#2d6e57 70%,#3ad38a)" }}
-                    role="img" aria-label={`Win rate ${pct(w, n)}, ${L.word}${U ? `; your usual with this deck is ${Math.round(U.usual)}%` : ""}`}>
+                    role="img" aria-label={`Win rate ${pct(w, n)}, ${L.word}${U ? `; your usual ${mixed ? "across all your decks" : "with this deck"} is ${Math.round(U.usual)}%` : ""}`}>
                     {U && (
                       <div className="absolute -inset-y-2.5 w-0.5 -translate-x-1/2 rounded bg-ink/80" style={{ left: `${U.usual}%` }} aria-hidden="true">
                         <span className="absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold text-ink">Your usual</span>
@@ -88,7 +93,7 @@ function MatchupCheck({ srList, me, pick, setPick, open, setOpen, boxRef }) {
                   </div>
                   <div className="mt-2 flex justify-between text-xs text-mute"><span>Struggling</span><span>Even</span><span>Doing well</span></div>
                   <p className="mb-0 mt-3 text-[15px] leading-snug">
-                    With <b className="font-semibold">{me}</b> against <b className="font-semibold">{opp}</b>, you've been <b className="font-semibold" style={{ color: LEVEL_COLOR(L.k) }}>{L.word}</b> so far.
+                    {mixed ? <>Across all your decks against <b className="font-semibold">{opp}</b>, you've been</> : <>With <b className="font-semibold">{me}</b> against <b className="font-semibold">{opp}</b>, you've been</>} <b className="font-semibold" style={{ color: LEVEL_COLOR(L.k) }}>{L.word}</b> so far.
                     {L.unsure && <span className="text-sm text-mute"> Keep playing this matchup to really know.</span>}
                   </p>
                   {usualNote && <p className="mb-0 mt-2 text-[15px] leading-snug">{usualNote}</p>}
@@ -125,11 +130,16 @@ function MatchupCheck({ srList, me, pick, setPick, open, setOpen, boxRef }) {
 }
 
 export function Matchups({ srList, allDecks, deck, emptyText, onNewSeason, nextSeason, demoPick, onPickDeck }) {
-  // Matchups are always for one deck: a record that mixes decks would hide how each one really does.
+  // Matchups are for one deck by default: a record that mixes decks hides how each one really does.
+  // "All my decks combined" is a separate, clearly labelled view: how the player does against each deck, whatever they used.
   const counts = new Map(); for (const g of srList) counts.set(g.myDeck, (counts.get(g.myDeck) || 0) + 1);
   const mine = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map((x) => x[0]);
-  const me = !allDecks && counts.has(deck) ? deck : mine[0] || "";
-  const list = srList.filter((g) => g.myDeck === me);
+  const [mixedPick, setMixed] = useState(false);
+  useEffect(() => { setMixed(false); }, [deck]);
+  const mixed = mixedPick && mine.length > 1;
+  const one = !allDecks && counts.has(deck) ? deck : mine[0] || "";
+  const me = mixed ? null : one;
+  const list = mixed ? srList : srList.filter((g) => g.myDeck === me);
   const rows = matchupRows(list);
   const pool = rows.map((r) => ({ ...r, opp: r.d, key: r.d }));
   const good = pool.filter((r) => verdict(r.w, r.n) === "Favored").sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n).slice(0, 5);
@@ -139,7 +149,7 @@ export function Matchups({ srList, allDecks, deck, emptyText, onNewSeason, nextS
   const [pick, setPick] = useState({ opp: "" });
   // the tour opens the check on a sample matchup, and closes it again afterwards
   useEffect(() => { if (demoPick) { setPick({ opp: demoPick.opp }); setCheckOpen(true); } else { setCheckOpen(false); setPick({ opp: "" }); } }, [demoPick]);
-  useEffect(() => { setPick({ opp: "" }); }, [me]);
+  useEffect(() => { setPick({ opp: "" }); }, [me, mixed]);
   const openRow = (opp) => {
     setPick({ opp }); setCheckOpen(true);
     setTimeout(() => checkRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
@@ -152,14 +162,22 @@ export function Matchups({ srList, allDecks, deck, emptyText, onNewSeason, nextS
   );
   return (
     <section className="card" aria-labelledby="mh" data-tour="matchups">
-      <h2 id="mh">Matchups{me && <span className="text-mute">: {me}</span>}</h2>
+      <h2 id="mh">Matchups{(me || mixed) && <span className="text-mute">: {mixed ? "All my decks combined" : me}</span>}</h2>
       {mine.length > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
           <label htmlFor="mxDeck" className="text-sm font-medium text-mute">Matchups for</label>
-          <select id="mxDeck" className="field w-auto! min-w-[240px] font-semibold" value={me} onChange={(e) => onPickDeck?.(e.target.value)}>
+          <select id="mxDeck" className="field w-auto! min-w-[240px] font-semibold" value={mixed ? ALL_MINE : one}
+            onChange={(e) => { if (e.target.value === ALL_MINE) setMixed(true); else { setMixed(false); onPickDeck?.(e.target.value); } }}>
             {mine.map((d) => <option key={d} value={d}>{d} ({counts.get(d)})</option>)}
+            {mine.length > 1 && <option value={ALL_MINE}>All my decks combined ({srList.length})</option>}
           </select>
-          {allDecks && mine.length > 1 && <span className="text-sm text-mute">Your most-played deck. Pick another to see its matchups.</span>}
+          {!mixed && allDecks && mine.length > 1 && <span className="text-sm text-mute">Your most-played deck. Pick another to see its matchups.</span>}
+        </div>
+      )}
+      {mixed && (
+        <div role="note" className="mb-4 flex gap-2.5 rounded-xl border border-line bg-bg px-3.5 py-3 text-sm leading-snug">
+          <InfoCircle className="mt-0.5 size-4 shrink-0 text-mute" aria-hidden="true" />
+          <p className="m-0"><b>All your decks combined.</b> This shows how you're doing against each deck as a player, whatever you brought. It mixes your decks together, so these aren't any one deck's matchups. To see those, pick one of your decks above.</p>
         </div>
       )}
       {/* very wide panels (big dashboards): summaries and the check sit left of the table */}
@@ -174,17 +192,17 @@ export function Matchups({ srList, allDecks, deck, emptyText, onNewSeason, nextS
           {bad.length ? bad.map((r) => <Line key={r.key} r={r} />) : <p className="hint m-0">Shows here after {VERDICT_MIN}+ games, when you're losing by more than luck alone explains.</p>}
         </div>
       </div>
-      {me && <MatchupCheck srList={srList} me={me} pick={pick} setPick={setPick} open={checkOpen} boxRef={checkRef} setOpen={setCheckOpen} />}
+      {(me || mixed) && <MatchupCheck srList={srList} me={me} mixed={mixed} pick={pick} setPick={setPick} open={checkOpen} boxRef={checkRef} setOpen={setCheckOpen} />}
       </div><div>
       {rows.length ? (
         <>
           <div className="mini" role="region" aria-label="Matchups table">
             <table className="tbl stack">
-              <thead><tr><th>Opponent deck</th><th className="n">Games</th><th className="n">W–L</th><th className="n">Win %</th><th className="n" title="This matchup compared with your win rate with this deck against every other deck">vs your usual</th><th className="n">1st / 2nd</th><th></th></tr></thead>
+              <thead><tr><th>Opponent deck</th><th className="n">Games</th><th className="n">W–L</th><th className="n">Win %</th><th className="n" title={mixed ? "This deck compared with your win rate against every other deck, across all your decks" : "This matchup compared with your win rate with this deck against every other deck"}>vs your usual</th><th className="n">1st / 2nd</th><th></th></tr></thead>
               <tbody>
                 {rows.map((r) => {
                   const p = r.w / r.n, v = verdict(r.w, r.n), tag = v ? <span className={`tag ${TAG[v]}`}>{VERDICT_LABEL[v]}</span> : null;
-                  const u = vsUsual(srList, me, r.d);
+                  const u = vsUsual(srList, mixed ? null : me, r.d);
                   return (
                     <tr key={r.d} className="cursor-pointer hover:bg-bg" tabIndex={0} title="Check this matchup" onClick={() => openRow(r.d)} onKeyDown={(e) => { if (e.key === "Enter") openRow(r.d); }}>
                       <td className="full font-semibold sm:font-normal">{r.d}{tag}</td>
